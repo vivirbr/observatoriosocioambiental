@@ -9,7 +9,7 @@ import pandas as pd
 
 from osa import config
 from osa.comum import geo
-from osa.fontes import funai, mma_cnuc
+from osa.fontes import funai, incra, mma_cnuc
 from osa.indicadores import indicador
 
 ANO_SITUACAO_ATUAL = config.ANO_FIM
@@ -30,6 +30,19 @@ def ucs_uso_sustentavel() -> pd.DataFrame:
     ucs = mma_cnuc.ler()
     ucs = ucs[ucs[mma_cnuc.COLUNA_GRUPO] == mma_cnuc.GRUPO_USO_SUSTENTAVEL]
     return _situacao_atual(geo.area_por_municipio(ucs))
+
+
+@indicador("cf03")
+def territorios_quilombolas() -> pd.DataFrame:
+    quilombolas = incra.ler("quilombolas")
+    # Todas as fases do reconhecimento (RTID, portaria, decreto, título), exceto título anulado
+    quilombolas = quilombolas[quilombolas["fase"].fillna("") != "TITULO ANULADO"]
+    return _situacao_atual(geo.area_por_municipio(quilombolas))
+
+
+@indicador("cf04")
+def assentamentos() -> pd.DataFrame:
+    return _situacao_atual(geo.area_por_municipio(incra.ler("assentamentos")))
 
 
 @indicador("cf06")

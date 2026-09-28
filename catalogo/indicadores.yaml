@@ -201,8 +201,8 @@ categorias_fundiarias:
     descricao: Área de territórios quilombolas reconhecidos/titulados pelo INCRA.
     unidade: ha
     fonte: incra
-    obtencao: automatica
-    status: pendente
+    obtencao: manual
+    status: implementado
 
   - id: cf04
     tipo: cf04_assentamentos
@@ -210,8 +210,8 @@ categorias_fundiarias:
     descricao: Área de assentamentos de reforma agrária criados e geridos pelo INCRA.
     unidade: ha
     fonte: incra
-    obtencao: automatica
-    status: pendente
+    obtencao: manual
+    status: implementado
 
   - id: cf05
     tipo: cf05_comunidades_tonomapa
