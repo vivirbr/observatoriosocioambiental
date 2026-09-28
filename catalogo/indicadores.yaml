@@ -1,0 +1,223 @@
+# Catálogo de indicadores do Observatório Socioambiental.
+#
+# Cada indicador gera um CSV em data/processed/<tema>/<tipo>.csv com as colunas:
+#   Geocodigo (código IBGE do município, 7 dígitos), Ano, Valor, Tipo
+#
+# O campo `tipo` é o valor gravado na coluna Tipo e o nome do arquivo de saída.
+# Campos:
+#   obtencao: automatica | semiautomatica | manual
+#   status:   pendente | implementado
+
+conflitos_sociais:
+  - id: cs01
+    tipo: cs01_conflitos_terra
+    nome: Conflitos por terra
+    descricao: Registros de conflitos relacionados à posse e uso da terra (ameaças, despejos, agressões, violações de direitos humanos).
+    unidade: ocorrências
+    fonte: cpt
+    obtencao: manual
+    status: pendente
+
+  - id: cs02
+    tipo: cs02_conflitos_agua
+    nome: Conflitos pela água
+    descricao: Registros de conflitos no campo pelo acesso, uso e controle da água, poluição, contaminação, privatização e impactos de hidrelétricas ou mineração.
+    unidade: ocorrências
+    fonte: cpt
+    obtencao: manual
+    status: pendente
+
+  - id: cs03
+    tipo: cs03_trabalho_escravo_cpt
+    nome: Trabalho escravo (CPT)
+    descricao: Registros de ocorrências de trabalho escravo ou análogo à escravidão no campo.
+    unidade: ocorrências
+    fonte: cpt
+    obtencao: manual
+    status: pendente
+
+  - id: cs04
+    tipo: cs04_pessoas_vitimas_violencia
+    nome: Pessoas vítimas de violência no campo
+    descricao: Número total de pessoas vítimas de violência (agressões, ameaças, assassinatos, intimidações) por município primário de registro.
+    unidade: pessoas
+    fonte: cpt
+    fontes_complementares: [mte]
+    obtencao: manual
+    status: pendente
+
+  - id: cs05
+    tipo: cs05_trabalho_escravo_mte
+    nome: Trabalhadores em situação análoga à escravidão (MTE)
+    descricao: Trabalhadores encontrados em situação análoga à escravidão segundo o cadastro de empregadores autuados e sem recurso.
+    unidade: trabalhadores
+    fonte: mte
+    fontes_complementares: [cpt]
+    obtencao: semiautomatica
+    status: pendente
+
+  - id: cs06
+    tipo: cs06_violencia_indigenas
+    nome: Violência contra povos indígenas
+    descricao: Casos de violência contra povos indígenas compilados nos relatórios anuais do CIMI.
+    unidade: casos
+    fonte: cimi
+    obtencao: manual
+    status: pendente
+
+impactos_ambientais:
+  - id: ia01
+    tipo: ia01_desmatamento_prodes
+    nome: Desmatamento (Prodes)
+    descricao: Área desmatada identificada pelo Prodes em todo o território brasileiro.
+    unidade: ha
+    fonte: inpe_prodes
+    obtencao: automatica
+    status: pendente
+
+  - id: ia02
+    tipo: ia02_desmatamento_nao_autorizado
+    nome: Desmatamento não autorizado
+    descricao: Área desmatada (Prodes) sem autorização de supressão de vegetação nem embargo.
+    unidade: ha
+    fonte: icv
+    obtencao: manual
+    status: pendente
+
+  - id: ia03
+    tipo: ia03_embargos_ibama
+    nome: Embargos por desmatamento ilegal
+    descricao: Número de embargos aplicados pelo IBAMA em decorrência de desmatamento ilegal.
+    unidade: embargos
+    fonte: ibama
+    obtencao: automatica
+    status: pendente
+
+  - id: ia04
+    tipo: ia04_cicatriz_fogo
+    nome: Cicatriz de fogo
+    descricao: Área com cicatriz de fogo mapeada pelo MapBiomas Fogo.
+    unidade: ha
+    fonte: mapbiomas
+    obtencao: automatica
+    status: pendente
+
+producao:
+  - id: pr01
+    tipo: pr01_borracha_area_plantada
+    nome: Borracha - área plantada
+    descricao: Área plantada ou destinada à colheita de borracha (látex coagulado + látex líquido). PAM/IBGE, tabela 5457.
+    unidade: ha
+    fonte: ibge_sidra
+    obtencao: automatica
+    status: implementado
+
+  - id: pr02
+    tipo: pr02_rebanho_bovino
+    nome: Rebanho bovino
+    descricao: Efetivo do rebanho bovino. PPM/IBGE, tabela 3939.
+    unidade: cabeças
+    fonte: ibge_sidra
+    obtencao: automatica
+    status: implementado
+
+  - id: pr03
+    tipo: pr03_cacau_area_plantada
+    nome: Cacau - área plantada
+    descricao: Área plantada ou destinada à colheita de cacau (em amêndoa). PAM/IBGE, tabela 5457.
+    unidade: ha
+    fonte: ibge_sidra
+    obtencao: automatica
+    status: implementado
+
+  - id: pr04
+    tipo: pr04_cafe_area_plantada
+    nome: Café - área plantada
+    descricao: Área plantada ou destinada à colheita de café (em grão, total). PAM/IBGE, tabela 5457.
+    unidade: ha
+    fonte: ibge_sidra
+    obtencao: automatica
+    status: implementado
+
+  - id: pr05
+    tipo: pr05_dende_area_plantada
+    nome: Dendê (óleo de palma) - área plantada
+    descricao: Área plantada ou destinada à colheita de dendê (cacho de coco). PAM/IBGE, tabela 5457.
+    unidade: ha
+    fonte: ibge_sidra
+    obtencao: automatica
+    status: implementado
+
+  - id: pr06
+    tipo: pr06_soja_area_plantada
+    nome: Soja - área plantada
+    descricao: Área plantada ou destinada à colheita de soja (em grão). PAM/IBGE, tabela 5457.
+    unidade: ha
+    fonte: ibge_sidra
+    obtencao: automatica
+    status: implementado
+
+risco_climatico:
+  - id: rc01
+    tipo: rc01_risco_estresse_hidrico
+    nome: Risco climático - estresse hídrico
+    descricao: Índice de risco de impacto climático para estresse hídrico (0 = menor risco, 1 = maior risco).
+    unidade: índice (0-1)
+    fonte: adaptabrasil
+    obtencao: automatica
+    status: pendente
+
+  - id: rc02
+    tipo: rc02_risco_seguranca_alimentar
+    nome: Risco climático - segurança alimentar
+    descricao: Índice de risco de impacto climático para segurança alimentar, com a seca como ameaça (0 = menor risco, 1 = maior risco).
+    unidade: índice (0-1)
+    fonte: adaptabrasil
+    obtencao: automatica
+    status: pendente
+
+categorias_fundiarias:
+  - id: cf01
+    tipo: cf01_terras_indigenas
+    nome: Terras Indígenas
+    descricao: Área de Terras Indígenas, incluindo terras em estudo, aldeias e áreas dos DSEIs.
+    unidade: ha
+    fonte: funai
+    obtencao: automatica
+    status: pendente
+
+  - id: cf02
+    tipo: cf02_ucs_uso_sustentavel
+    nome: Unidades de Conservação de Uso Sustentável
+    descricao: Área de Unidades de Conservação de Uso Sustentável (Florestas Nacionais, Reservas Extrativistas, RPPNs etc.).
+    unidade: ha
+    fonte: icmbio
+    obtencao: automatica
+    status: pendente
+
+  - id: cf03
+    tipo: cf03_territorios_quilombolas
+    nome: Territórios Quilombolas
+    descricao: Área de territórios quilombolas reconhecidos/titulados pelo INCRA.
+    unidade: ha
+    fonte: incra
+    obtencao: automatica
+    status: pendente
+
+  - id: cf04
+    tipo: cf04_assentamentos
+    nome: Assentamentos rurais
+    descricao: Área de assentamentos de reforma agrária criados e geridos pelo INCRA.
+    unidade: ha
+    fonte: incra
+    obtencao: automatica
+    status: pendente
+
+  - id: cf05
+    tipo: cf05_comunidades_tonomapa
+    nome: Comunidades tradicionais (Tô no Mapa)
+    descricao: Número de comunidades de povos tradicionais, comunidades tradicionais e agricultores familiares registradas no Tô no Mapa.
+    unidade: comunidades
+    fonte: tonomapa
+    obtencao: semiautomatica
+    status: pendente

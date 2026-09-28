@@ -10,37 +10,77 @@ O objetivo é garantir **transparência e reprodutibilidade**: qualquer pessoa p
 - **Processamento**: limpeza, padronização, integração e cálculo de indicadores.
 - **Documentação**: descrição das fontes, metodologias e decisões adotadas em cada etapa.
 
-## Estrutura do repositório
+## Formato dos dados
 
-> A estrutura abaixo é uma proposta e deve ser atualizada conforme o repositório evoluir.
+Todo indicador gera um arquivo `data/processed/<tema>/<tipo>.csv` com as colunas:
+
+| Coluna | Descrição |
+|---|---|
+| `Geocodigo` | Código IBGE do município (7 dígitos) |
+| `Ano` | Ano de referência (série de 2002 a 2025, conforme a disponibilidade da fonte) |
+| `Valor` | Valor do indicador, na unidade informada no catálogo |
+| `Tipo` | Identificador do indicador, por exemplo `pr06_soja_area_plantada` |
+
+Quando a fonte não tem dado para um município e ano, a linha não aparece. Quando a fonte informa zero, a linha aparece com `Valor = 0`.
+
+## Estrutura do repositório
 
 ```
 observatoriosocioambiental/
+├── catalogo/indicadores.yaml   # registro de todos os indicadores (id, tipo, fonte, unidade, status)
+├── src/osa/
+│   ├── fontes/                 # obtenção: um módulo por fonte, salva em data/raw/<fonte>/<data>/
+│   ├── indicadores/            # processamento: um módulo por tema, uma função por indicador
+│   ├── comum/                  # utilitários compartilhados (I/O, validação)
+│   └── pipeline.py             # padroniza, valida e salva cada indicador
 ├── data/
-│   ├── raw/          # Dados brutos, como obtidos das fontes (não versionados, se forem grandes)
-│   └── processed/    # Dados processados, no formato distribuído pela plataforma
-├── src/
-│   ├── obtencao/     # Scripts de coleta dos dados
-│   └── processamento/# Scripts de tratamento e cálculo de indicadores
-├── docs/             # Metodologia e descrição das fontes
-└── README.md
+│   ├── raw/                    # dados brutos baixados (não versionados)
+│   ├── manual/                 # dados obtidos manualmente (versionados)
+│   ├── interim/                # etapas intermediárias (não versionados)
+│   └── processed/              # CSVs finais (não versionados)
+├── docs/
+│   ├── fontes/                 # origem, acesso e limitações de cada fonte
+│   └── indicadores/            # metodologia de cada indicador
+├── notebooks/                  # exploração (a pipeline não depende deles)
+└── tests/
 ```
 
-## Fontes de dados
+## Indicadores
 
-| Conjunto de dados | Fonte | Link | Frequência de atualização |
-|-------------------|-------|------|---------------------------|
-| _a preencher_     |       |      |                           |
+O catálogo completo está em [`catalogo/indicadores.yaml`](catalogo/indicadores.yaml). O status atual pode ser consultado com `python -m osa listar`.
+
+| Tema | Indicadores | Fontes |
+|---|---|---|
+| Conflitos sociais | cs01–cs06 | CPT, MTE, CIMI |
+| Impactos ambientais | ia01–ia04 | INPE (Prodes), ICV, IBAMA, MapBiomas |
+| Produção | pr01–pr06 | [IBGE Sidra (PAM/PPM)](docs/fontes/ibge_sidra.md) |
+| Risco climático | rc01–rc02 | AdaptaBrasil (MCTI) |
+| Categorias fundiárias | cf01–cf05 | FUNAI, ICMBio, INCRA, Tô no Mapa |
 
 ## Como reproduzir
 
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/vivirbr/observatoriosocioambiental.git
-   cd observatoriosocioambiental
-   ```
-2. Instale as dependências (_a definir_).
-3. Execute as etapas de obtenção e, em seguida, de processamento (_a definir_).
+Requer Python 3.11 ou superior.
+
+```bash
+git clone https://github.com/vivirbr/observatoriosocioambiental.git
+cd observatoriosocioambiental
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+python -m osa listar                   # indicadores e status
+python -m osa obter ibge_sidra         # baixa os dados brutos de uma fonte
+python -m osa processar --tema producao
+python -m osa processar pr06           # ou indicadores específicos
+python -m osa processar --todos        # todos os implementados
+
+pytest                                 # testes
+```
+
+### Como adicionar um indicador
+
+1. Se a fonte for nova, crie `src/osa/fontes/<fonte>.py` com uma função `obter()` e documente a fonte em `docs/fontes/<fonte>.md`.
+2. No módulo do tema, em `src/osa/indicadores/`, escreva uma função decorada com `@indicador("<id>")` que retorne um DataFrame com `Geocodigo`, `Ano` e `Valor`.
+3. Mude o `status` do indicador para `implementado` em `catalogo/indicadores.yaml`.
 
 ## Como citar
 

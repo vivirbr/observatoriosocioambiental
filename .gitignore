@@ -1,0 +1,20 @@
+# Dados gerados pela pipeline (reproduzíveis a partir do código)
+data/raw/
+data/interim/
+data/processed/
+
+# Dados obtidos manualmente SÃO versionados em data/manual/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Sistema
+.DS_Store
