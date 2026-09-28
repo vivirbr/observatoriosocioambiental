@@ -1,8 +1,7 @@
 import geopandas as gpd
 import pytest
-from shapely.geometry import box
+from shapely.geometry import Point, box
 
-from osa import config
 from osa.comum import geo
 
 # Dois municípios de 100 ha (1 km x 1 km) lado a lado, já em Albers
@@ -18,35 +17,31 @@ def malha_ficticia(monkeypatch):
     monkeypatch.setattr(geo, "municipios", lambda: MUNICIPIOS)
 
 
-def _area(df, geocodigo, ano):
-    return df.set_index(["Geocodigo", "Ano"]).loc[(geocodigo, ano), "Valor"]
+def _valores(df):
+    return df.set_index("Geocodigo")["Valor"].to_dict()
 
 
-def test_sobreposicao_conta_uma_vez_e_serie_temporal():
-    feicoes = gpd.GeoDataFrame(
-        {"ano_inicio": [1990, 2010, 2010]},
-        geometry=[
-            box(0, 0, 1000, 1000),      # cobre todo o município A desde antes da série
-            box(0, 0, 500, 1000),       # sobrepõe metade de A: não pode somar
-            box(1000, 0, 1500, 1000),   # metade de B a partir de 2010
-        ],
-        crs=geo.ALBERS_BR,
-    )
-    df = geo.area_por_municipio_e_ano(feicoes, "ano_inicio")
-
-    assert len(df) == 2 * (config.ANO_FIM - config.ANO_INICIO + 1)
-    assert _area(df, 1100015, config.ANO_INICIO) == pytest.approx(100)
-    assert _area(df, 1100015, config.ANO_FIM) == pytest.approx(100)
-    assert _area(df, 1100023, 2009) == 0
-    assert _area(df, 1100023, 2010) == pytest.approx(50)
-    assert _area(df, 1100023, config.ANO_FIM) == pytest.approx(50)
+def _gdf(geometrias):
+    return gpd.GeoDataFrame(geometry=geometrias, crs=geo.ALBERS_BR)
 
 
-def test_feicao_dividida_entre_municipios():
-    feicoes = gpd.GeoDataFrame(
-        {"ano_inicio": [2005]}, geometry=[box(750, 0, 1250, 1000)], crs=geo.ALBERS_BR
-    )
-    df = geo.area_por_municipio_e_ano(feicoes, "ano_inicio")
-    assert _area(df, 1100015, 2005) == pytest.approx(25)
-    assert _area(df, 1100023, 2005) == pytest.approx(25)
-    assert _area(df, 1100015, 2004) == 0
+def test_area_sobreposicao_conta_uma_vez():
+    feicoes = _gdf([
+        box(0, 0, 1000, 1000),   # cobre todo o município A
+        box(0, 0, 500, 1000),    # sobrepõe metade de A: não pode somar
+    ])
+    assert _valores(geo.area_por_municipio(feicoes)) == pytest.approx({1100015: 100, 1100023: 0})
+
+
+def test_area_feicao_dividida_entre_municipios_e_fora_do_territorio():
+    feicoes = _gdf([box(750, 0, 1250, 1000), box(5000, 5000, 6000, 6000)])  # a 2ª fica fora
+    assert _valores(geo.area_por_municipio(feicoes)) == pytest.approx({1100015: 25, 1100023: 25})
+
+
+def test_contagem_pontos():
+    pontos = _gdf([
+        Point(100, 100), Point(200, 200),   # dois em A
+        Point(2100, 500),                   # 100 m fora de B: vai para o mais próximo
+        Point(50_000, 50_000),              # longe de tudo: descartado
+    ])
+    assert _valores(geo.contagem_por_municipio(pontos)) == {1100015: 2, 1100023: 1}

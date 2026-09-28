@@ -37,7 +37,11 @@ def cmd_processar(args) -> int:
     if args.todos:
         ids = [i for i in todos if i in indicadores.registro()]
     elif args.tema:
-        ids = [i for i, ind in todos.items() if ind.tema == args.tema]
+        do_tema = [i for i, ind in todos.items() if ind.tema == args.tema]
+        ids = [i for i in do_tema if i in indicadores.registro()]
+        pendentes = sorted(set(do_tema) - set(ids))
+        if pendentes:
+            print(f"Ainda não implementados (ignorados): {', '.join(pendentes)}")
     else:
         ids = args.ids
 

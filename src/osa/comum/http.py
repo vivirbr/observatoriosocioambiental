@@ -32,18 +32,33 @@ def get_json(url: str, params: dict | None = None, tentativas: int = 4, timeout:
 
 
 def baixar(url: str, destino: Path, params: dict | None = None,
-           tentativas: int = 4, timeout: int = 600) -> Path:
-    """Baixa `url` para `destino`. Grava em arquivo temporário e só renomeia ao final,
-    para que um download interrompido não seja confundido com um completo."""
+           tentativas: int = 6, timeout: int = 600) -> Path:
+    """Baixa `url` para `destino`, retomando de onde parou se a conexão cair (quando o
+    servidor aceita Range). Grava em `<destino>.parcial` e só renomeia ao final, para que
+    um download interrompido não seja confundido com um completo."""
     if destino.exists():
         return destino
     destino.parent.mkdir(parents=True, exist_ok=True)
     parcial = destino.with_name(destino.name + ".parcial")
-    with _requisitar(url, params, True, tentativas, timeout) as resp, open(parcial, "wb") as f:
-        for bloco in resp.iter_content(chunk_size=1 << 20):
-            f.write(bloco)
-    parcial.rename(destino)
-    return destino
+
+    for tentativa in range(1, tentativas + 1):
+        inicio = parcial.stat().st_size if parcial.exists() else 0
+        headers = {"User-Agent": USER_AGENT}
+        if inicio:
+            headers["Range"] = f"bytes={inicio}-"
+        try:
+            with requests.get(url, params=params, stream=True, timeout=timeout, headers=headers) as resp:
+                resp.raise_for_status()
+                modo = "ab" if resp.status_code == 206 else "wb"
+                with open(parcial, modo) as f:
+                    for bloco in resp.iter_content(chunk_size=1 << 20):
+                        f.write(bloco)
+            parcial.rename(destino)
+            return destino
+        except requests.RequestException:
+            if tentativa == tentativas:
+                raise
+            time.sleep(5 * tentativa)
 
 
 def baixar_wfs(url_servico: str, camada: str, destino: Path, **kwargs) -> Path:

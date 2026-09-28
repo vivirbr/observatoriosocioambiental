@@ -180,7 +180,7 @@ categorias_fundiarias:
   - id: cf01
     tipo: cf01_terras_indigenas
     nome: Terras Indígenas
-    descricao: Área de Terras Indígenas, incluindo terras em estudo, aldeias e áreas dos DSEIs.
+    descricao: Área total, em hectares, das Terras Indígenas do Brasil em qualquer fase do processo de demarcação (em estudo com limites definidos, delimitadas, declaradas, homologadas e regularizadas), sem sobreposição. Dados distribuídos pela Fundação Nacional dos Povos Indígenas (FUNAI).
     unidade: ha
     fonte: funai
     obtencao: automatica
@@ -189,9 +189,9 @@ categorias_fundiarias:
   - id: cf02
     tipo: cf02_ucs_uso_sustentavel
     nome: Unidades de Conservação de Uso Sustentável
-    descricao: Área de Unidades de Conservação de Uso Sustentável (Florestas Nacionais, Reservas Extrativistas, RPPNs etc.).
+    descricao: Área total, em hectares, das Unidades de Conservação de Uso Sustentável federais, estaduais e municipais (Florestas Nacionais, Reservas Extrativistas, RPPNs, APAs etc.), sem sobreposição. Dados do Cadastro Nacional de Unidades de Conservação (CNUC/MMA).
     unidade: ha
-    fonte: icmbio
+    fonte: mma_cnuc
     obtencao: automatica
     status: implementado
 
@@ -221,3 +221,12 @@ categorias_fundiarias:
     fonte: tonomapa
     obtencao: semiautomatica
     status: pendente
+
+  - id: cf06
+    tipo: cf06_aldeias_tis_em_estudo
+    nome: Aldeias e Terras Indígenas em estudo
+    descricao: Número de aldeias indígenas e de Terras Indígenas em estudo (ainda sem limites definidos) localizadas no município. Dados distribuídos pela Fundação Nacional dos Povos Indígenas (FUNAI).
+    unidade: ocorrências
+    fonte: funai
+    obtencao: automatica
+    status: implementado

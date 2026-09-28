@@ -4,7 +4,7 @@
 - **Acesso:** GeoServer WFS — https://geoserver.funai.gov.br/geoserver/Funai/wfs
 - **Obtenção:** automática (`python -m osa obter funai`)
 - **Módulo:** [`src/osa/fontes/funai.py`](../../src/osa/fontes/funai.py)
-- **Indicadores:** cf01
+- **Indicadores:** cf01, cf06
 - **Licença:** reprodução permitida com citação da fonte
 
 ## Camadas baixadas
@@ -12,8 +12,8 @@
 | Camada | Conteúdo | Uso |
 |---|---|---|
 | `Funai:tis_poligonais_portarias` | Polígonos das TIs, com fase, modalidade e data/ato de cada fase | cf01 |
-| `Funai:tis_pontos` | TIs em estudo sem poligonal definida (pontos) | referência |
-| `Funai:aldeias_pontos` | Aldeias indígenas (pontos) | referência |
+| `Funai:tis_pontos` | TIs em estudo sem poligonal definida (pontos) | cf06 |
+| `Funai:aldeias_pontos` | Aldeias indígenas (pontos) | cf06 (só as ativas) |
 
 ## Observações
 

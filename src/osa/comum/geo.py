@@ -1,4 +1,4 @@
-"""Operações espaciais comuns: projeção, correção de geometrias e área por município.
+"""Operações espaciais comuns: projeção, correção de geometrias e agregação por município.
 
 Áreas são calculadas na projeção Albers cônica equivalente usada pelo IBGE para o
 Brasil (SIRGAS 2000), que preserva áreas.
@@ -7,7 +7,6 @@ Brasil (SIRGAS 2000), que preserva áreas.
 from functools import cache
 
 import geopandas as gpd
-import numpy as np
 import pandas as pd
 import shapely
 
@@ -19,6 +18,10 @@ ALBERS_BR = (
     "+x_0=5000000 +y_0=10000000 +ellps=GRS80 +units=m +no_defs"
 )
 M2_POR_HA = 10_000
+
+# Pontos que caem fora da malha (ex.: litoral, margens de rios de fronteira) são
+# atribuídos ao município mais próximo, até esta distância
+DISTANCIA_MAX_PONTO_M = 5_000
 
 
 def preparar(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -47,44 +50,49 @@ def municipios() -> gpd.GeoDataFrame:
     return gdf
 
 
-def recortar_por_municipio(gdf: gpd.GeoDataFrame, colunas: list[str] | None = None) -> gpd.GeoDataFrame:
-    """Intersecta as feições com a malha municipal. Cada pedaço recebe o Geocodigo
-    do município em que está; o que cai fora do território (ex.: mar) é descartado."""
-    colunas = colunas or []
-    feicoes = preparar(gdf[colunas + ["geometry"]])
-    return gpd.overlay(feicoes, municipios(), how="intersection", keep_geom_type=True)
+def _todos_municipios(valores: pd.Series) -> pd.DataFrame:
+    """Junta os valores por Geocodigo à lista completa de municípios; ausentes viram 0."""
+    df = municipios()[["Geocodigo"]].merge(
+        valores.rename("Valor").reset_index(), on="Geocodigo", how="left"
+    )
+    df["Valor"] = df["Valor"].fillna(0.0)
+    return df
 
 
-def _area_uniao_ha(geometrias) -> float:
-    return shapely.union_all(np.asarray(geometrias)).area / M2_POR_HA
+def area_por_municipio(gdf: gpd.GeoDataFrame) -> pd.DataFrame:
+    """Área (ha) ocupada pelas feições em cada município, sem dupla contagem.
 
+    As feições são recortadas pela malha municipal (o que cai fora do território, como
+    áreas marinhas, é descartado) e, em cada município, unidas (dissolve) antes do cálculo
+    da área: trechos sobrepostos contam uma única vez.
 
-def area_por_municipio_e_ano(gdf: gpd.GeoDataFrame, coluna_ano: str) -> pd.DataFrame:
-    """Área (ha) ocupada pelas feições em cada município e ano, sem dupla contagem.
-
-    Uma feição passa a contar a partir do ano em `coluna_ano`; anos anteriores ao início
-    da série contam desde o primeiro ano. Em cada município e ano, as feições vigentes são
-    unidas (dissolve) antes do cálculo da área, de modo que trechos sobrepostos contam uma
-    única vez. Municípios sem nenhuma feição recebem Valor 0.
-
-    Retorna Geocodigo, Ano e Valor para todos os municípios e anos da série.
+    Retorna Geocodigo e Valor para todos os municípios (0 onde não há feição).
     """
-    anos = np.arange(config.ANO_INICIO, config.ANO_FIM + 1)
-    pecas = recortar_por_municipio(gdf, [coluna_ano])
-    pecas[coluna_ano] = pecas[coluna_ano].clip(lower=config.ANO_INICIO)
-    pecas = pecas[pecas[coluna_ano] <= config.ANO_FIM]
+    feicoes = preparar(gdf[["geometry"]])
+    pecas = gpd.overlay(feicoes, municipios(), how="intersection", keep_geom_type=True)
+    areas = pecas.dissolve(by="Geocodigo").area / M2_POR_HA
+    return _todos_municipios(areas)
 
-    linhas = []
-    for geocodigo, grupo in pecas.groupby("Geocodigo"):
-        # A área só muda nos anos em que surge uma nova feição no município
-        for ano_mudanca in np.unique(grupo[coluna_ano]):
-            vigentes = grupo.geometry[grupo[coluna_ano] <= ano_mudanca]
-            linhas.append((geocodigo, int(ano_mudanca), _area_uniao_ha(vigentes)))
 
-    mudancas = pd.DataFrame(linhas, columns=["Geocodigo", "Ano", "Valor"])
-    grade = pd.MultiIndex.from_product(
-        [municipios()["Geocodigo"], anos], names=["Geocodigo", "Ano"]
-    ).to_frame(index=False)
-    resultado = grade.merge(mudancas, on=["Geocodigo", "Ano"], how="left")
-    resultado["Valor"] = resultado.groupby("Geocodigo")["Valor"].ffill().fillna(0.0)
-    return resultado
+def contagem_por_municipio(gdf: gpd.GeoDataFrame) -> pd.DataFrame:
+    """Número de feições pontuais em cada município.
+
+    Retorna Geocodigo e Valor para todos os municípios (0 onde não há ponto). Pontos a
+    mais de DISTANCIA_MAX_PONTO_M de qualquer município são descartados com aviso.
+    """
+    pontos = gdf[gdf.geometry.notna()][["geometry"]].to_crs(ALBERS_BR)
+    malha = municipios()
+    dentro = gpd.sjoin(pontos, malha, how="left", predicate="within")
+    dentro = dentro[~dentro.index.duplicated()]  # ponto exatamente na divisa conta uma vez
+
+    fora = pontos.loc[dentro["Geocodigo"].isna()]
+    if len(fora):
+        proximos = gpd.sjoin_nearest(fora, malha, how="left", max_distance=DISTANCIA_MAX_PONTO_M)
+        proximos = proximos[~proximos.index.duplicated()]
+        dentro.loc[proximos.index, "Geocodigo"] = proximos["Geocodigo"]
+        descartados = dentro["Geocodigo"].isna().sum()
+        if descartados:
+            print(f"  aviso: {descartados} pontos fora da malha municipal foram descartados")
+
+    contagem = dentro.dropna(subset=["Geocodigo"]).astype({"Geocodigo": "int64"})
+    return _todos_municipios(contagem.groupby("Geocodigo").size().astype(float))

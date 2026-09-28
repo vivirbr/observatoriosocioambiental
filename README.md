@@ -57,7 +57,7 @@ O catálogo completo está em [`catalogo/indicadores.yaml`](catalogo/indicadores
 | Impactos ambientais | ia01–ia04 | INPE (Prodes), ICV, IBAMA, MapBiomas |
 | Produção | pr01–pr06 | [IBGE Sidra (PAM/PPM)](docs/fontes/ibge_sidra.md) |
 | Risco climático | rc01–rc02 | AdaptaBrasil (MCTI) |
-| [Categorias fundiárias](docs/indicadores/categorias_fundiarias.md) | cf01–cf05 | [FUNAI](docs/fontes/funai.md), [ICMBio](docs/fontes/icmbio.md), INCRA, Tô no Mapa |
+| [Categorias fundiárias](docs/indicadores/categorias_fundiarias.md) | cf01–cf06 | [FUNAI](docs/fontes/funai.md), [CNUC/MMA](docs/fontes/mma_cnuc.md), INCRA, Tô no Mapa |
 
 ## Como reproduzir
 

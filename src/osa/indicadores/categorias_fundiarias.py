@@ -1,29 +1,42 @@
 """Tema: Categorias fundiárias.
 
-Áreas por município e ano, sem sobreposição dentro de cada categoria: as feições
-vigentes em cada ano são unidas antes do cálculo (ver osa.comum.geo).
+Situação atual das bases (Ano = ANO_SITUACAO_ATUAL). Cada categoria é calculada de forma
+independente e sem sobreposição interna: as feições da categoria são unidas antes do
+cálculo da área (ver osa.comum.geo).
 """
 
 import pandas as pd
 
+from osa import config
 from osa.comum import geo
-from osa.fontes import funai, icmbio
+from osa.fontes import funai, mma_cnuc
 from osa.indicadores import indicador
+
+ANO_SITUACAO_ATUAL = config.ANO_FIM
+
+
+def _situacao_atual(df: pd.DataFrame) -> pd.DataFrame:
+    return df.assign(Ano=ANO_SITUACAO_ATUAL)
 
 
 @indicador("cf01")
 def terras_indigenas() -> pd.DataFrame:
-    tis = funai.ler("tis_poligonais_portarias")
-    # A TI passa a contar a partir da primeira fase publicada (em geral, "em estudo").
-    # TIs sem nenhuma data (ex.: reservas antigas) são consideradas anteriores a 2002.
-    datas = tis.filter(like="data_").apply(pd.to_datetime, errors="coerce", utc=True)
-    tis["ano_inicio"] = datas.min(axis=1).dt.year.fillna(0).astype(int)
-    return geo.area_por_municipio_e_ano(tis, "ano_inicio")
+    # Todas as TIs com poligonal, em qualquer fase do processo de demarcação
+    return _situacao_atual(geo.area_por_municipio(funai.ler("tis_poligonais_portarias")))
 
 
 @indicador("cf02")
 def ucs_uso_sustentavel() -> pd.DataFrame:
-    ucs = icmbio.ler()
-    ucs = ucs[ucs["grupouc"] == "US"].copy()
-    ucs["ano_inicio"] = pd.to_numeric(ucs["criacaoano"], errors="coerce").fillna(0).astype(int)
-    return geo.area_por_municipio_e_ano(ucs, "ano_inicio")
+    ucs = mma_cnuc.ler()
+    ucs = ucs[ucs[mma_cnuc.COLUNA_GRUPO] == mma_cnuc.GRUPO_USO_SUSTENTAVEL]
+    return _situacao_atual(geo.area_por_municipio(ucs))
+
+
+@indicador("cf06")
+def aldeias_tis_em_estudo() -> pd.DataFrame:
+    aldeias = funai.ler("aldeias_pontos")
+    aldeias = aldeias[aldeias["flag_ativo"] == "A"]
+    # TIs em estudo ainda sem poligonal; as que já têm poligonal entram na área do cf01
+    tis_em_estudo = funai.ler("tis_pontos")
+    pontos = pd.concat([aldeias[["geometry"]], tis_em_estudo[["geometry"]]], ignore_index=True)
+    return _situacao_atual(geo.contagem_por_municipio(pontos))
