@@ -53,7 +53,7 @@ O catálogo completo está em [`catalogo/indicadores.yaml`](catalogo/indicadores
 
 | Tema | Indicadores | Fontes |
 |---|---|---|
-| [Conflitos sociais](docs/indicadores/conflitos_sociais.md) | cs01–cs06 | CPT, [MTE](docs/fontes/mte.md), CIMI |
+| [Conflitos sociais](docs/indicadores/conflitos_sociais.md) | cs01–cs06 | CPT, [MTE](docs/fontes/mte.md), [CIMI](docs/fontes/cimi.md) |
 | [Impactos ambientais](docs/indicadores/impactos_ambientais.md) | ia01–ia04 | [INPE (Prodes)](docs/fontes/inpe_prodes.md), [ICV](docs/fontes/icv.md), [IBAMA](docs/fontes/ibama.md), [MapBiomas Fogo](docs/fontes/mapbiomas_fogo.md) |
 | Produção | pr01–pr06 | [IBGE Sidra (PAM/PPM)](docs/fontes/ibge_sidra.md) |
 | [Risco climático](docs/indicadores/risco_climatico.md) | rc01–rc02 | [AdaptaBrasil (MCTI)](docs/fontes/adaptabrasil.md) |
@@ -67,7 +67,7 @@ Requer Python 3.11 ou superior.
 git clone https://github.com/vivirbr/observatoriosocioambiental.git
 cd observatoriosocioambiental
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev,geo]"
+pip install -e ".[dev,geo,pdf]"
 
 python -m osa listar                   # indicadores e status
 python -m osa obter ibge_sidra         # baixa os dados brutos de uma fonte

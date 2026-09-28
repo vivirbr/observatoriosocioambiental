@@ -97,6 +97,9 @@ _ROTULOS = {
 }
 
 
+# Rótulos que podem abrir um caso logo após a data
+_ROTULOS_DE_CASO = set(_ROTULOS) | {"TERRA INDÍGENA (MUNICÍPIO)"}
+
 # Rótulos cuja repetição sempre abre um caso novo; os demais só abrem depois da descrição.
 # O formato muda entre edições, e cada relatório usa o modo que reproduz mais totais impressos.
 _MODOS = {
@@ -189,13 +192,25 @@ def interpretar(linhas: list[str], modo: str = "identificadores") -> tuple[pd.Da
             continue
         if m := _DATA.match(linha):
             proxima = next((x.strip() for x in linhas[i + 1:i + 3] if x.strip()), "")
-            if (c := _CAMPO.match(proxima)) and c["rotulo"].strip().upper() in _ROTULOS:
+            if (c := _CAMPO.match(proxima)) and c["rotulo"].strip().upper() in _ROTULOS_DE_CASO:
                 fechar()
                 data_pendente = m["ano"]
                 pendente["ano_caso"] = int(data_pendente)
             continue
         if m := _CAMPO.match(linha):
-            rotulo = _ROTULOS.get(m["rotulo"].strip().upper())
+            bruto = m["rotulo"].strip().upper()
+            if bruto == "TERRA INDÍGENA (MUNICÍPIO)":
+                # Edição 2003-2005: "Terra indígena (município): Karuazu (Pariconha)", às vezes
+                # com o parêntese cortado pela quebra de linha
+                if "TERRA INDÍGENA" in pendente and (_MODOS[modo] & {"TERRA INDÍGENA"} or "DESCRIÇÃO" in pendente):
+                    fechar()
+                ti, _, municipio = m["valor"].partition("(")
+                if ti.strip():
+                    pendente.setdefault("TERRA INDÍGENA", ti.strip())
+                if municipio.strip(" )"):
+                    pendente.setdefault("MUNICÍPIO", municipio.strip(" )"))
+                continue
+            rotulo = _ROTULOS.get(bruto)
             if rotulo is None:
                 continue
             # Um caso pode listar a mesma informação mais de uma vez (duas vítimas, dois povos);
@@ -295,19 +310,63 @@ def geocodigo_da_ti(ti: str, uf: str, similaridade_minima: float = 0.85) -> int 
     return None
 
 
+def _ufs_do_nome_de_municipio(nome: str) -> list[str]:
+    alvo = ibge_malhas.normalizar_nome(nome)
+    return [uf for uf, nomes in ibge_malhas._nomes_por_uf().items() if alvo in nomes]
+
+
+def _ufs_da_ti(ti: str) -> list[str]:
+    variantes = set(_variantes_nome_ti(ti))
+    return [uf for uf, nomes in _tis_por_uf().items() if variantes & set(nomes)]
+
+
 def localizar(caso: dict) -> tuple[int | None, str]:
     """(Geocodigo, origem) do caso: pelo campo MUNICÍPIO ou, na falta dele, pela TI.
-    Com vários municípios, usa-se o primeiro listado."""
-    uf = caso.get("UF")
-    if not uf:
-        return None, "sem UF"
+    Com vários municípios, usa-se o primeiro listado.
+
+    Sem UF (edições 2013-2015, em que o estado não aparece no texto), o município ou a TI só
+    são aceitos se o nome existir em uma única UF."""
+    uf = caso.get("UF") if isinstance(caso.get("UF"), str) else None
     municipio = caso.get("MUNICÍPIO")
-    if isinstance(municipio, str) and municipio.strip():
-        geo = ibge_malhas.geocodigo_aproximado(primeiro_municipio(municipio), uf)
-        if geo:
-            return geo, "municipio"
     ti = caso.get("TERRA INDÍGENA")
-    if isinstance(ti, str) and ti.strip():
-        if geo := geocodigo_da_ti(ti, uf):
-            return geo, "terra indigena"
+    tem_municipio = isinstance(municipio, str) and municipio.strip()
+    tem_ti = isinstance(ti, str) and ti.strip()
+
+    if uf is None:
+        if tem_municipio and len(ufs := _ufs_do_nome_de_municipio(primeiro_municipio(municipio))) == 1:
+            uf = ufs[0]
+        elif tem_ti and len(ufs := _ufs_da_ti(ti)) == 1:
+            uf = ufs[0]
+        else:
+            return None, "sem UF"
+
+    if tem_municipio and (geo := ibge_malhas.geocodigo_aproximado(primeiro_municipio(municipio), uf)):
+        return geo, "municipio"
+    if tem_ti and (geo := geocodigo_da_ti(ti, uf)):
+        return geo, "terra indigena"
     return None, "nao localizado"
+
+
+def anos_do_relatorio(relatorio: str) -> list[int]:
+    inicio, _, fim = relatorio.partition("-")
+    return list(range(int(inicio), int(fim or inicio) + 1))
+
+
+def casos_localizados(relatorio: str, coleta: Path | None = None) -> pd.DataFrame:
+    """Casos de um relatório com Ano, Geocodigo e origem da localização.
+
+    Nos volumes que cobrem mais de um ano, cada caso usa o ano da sua data; casos sem data
+    herdam o ano do caso anterior no mesmo bloco de estado (as listas são cronológicas), ou
+    do seguinte, se forem os primeiros do bloco."""
+    casos, _, _ = ler(relatorio, coleta)
+    anos = anos_do_relatorio(relatorio)
+    if len(anos) == 1:
+        casos["Ano"] = anos[0]
+    else:
+        ano = casos.get("ano_caso", pd.Series(index=casos.index, dtype=float))
+        ano = ano.where(ano.isin(anos))
+        grupo = casos["bloco"].fillna(-1)
+        casos["Ano"] = ano.groupby(grupo).transform(lambda s: s.ffill().bfill())
+    localizacao = casos.apply(lambda c: localizar(c.to_dict()), axis=1, result_type="expand")
+    casos["Geocodigo"], casos["origem"] = localizacao[0], localizacao[1]
+    return casos

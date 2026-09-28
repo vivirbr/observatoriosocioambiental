@@ -63,7 +63,7 @@ conflitos_sociais:
     unidade: casos
     fonte: cimi
     obtencao: manual
-    status: pendente
+    status: implementado
 
 impactos_ambientais:
   - id: ia01
