@@ -5,7 +5,7 @@
 | ia01 | Desmatamento (Prodes) | ha | [INPE](../fontes/inpe_prodes.md) | 2017–2025 |
 | ia02 | Desmatamento sem ASV | ha | [ICV](../fontes/icv.md) | 2017–2024 |
 | ia03 | Embargos por desmatamento ilegal | embargos | [IBAMA](../fontes/ibama.md) | 2002–2025 |
-| ia04 | Cicatriz de fogo | ha | MapBiomas | _pendente_ |
+| ia04 | Cicatriz de fogo | ha | [MapBiomas Fogo](../fontes/mapbiomas_fogo.md) | 2002–2025 |
 
 ## ia01: desmatamento Prodes
 
@@ -34,3 +34,8 @@ Número de termos de embargo válidos por município e ano, cujo auto de infraç
 tipo "Flora" (infrações contra a flora). Esse é o único critério consistente para toda a série;
 os detalhes estão na [documentação da fonte](../fontes/ibama.md). Municípios sem embargos no ano
 recebem 0.
+
+## ia04: cicatriz de fogo
+
+Área queimada no ano, em hectares, por município, a partir dos polígonos anuais do MapBiomas Fogo
+(Coleção 5). Mesmo método de área do ia01. Municípios sem área queimada no ano recebem 0.

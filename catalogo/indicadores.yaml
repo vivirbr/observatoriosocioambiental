@@ -54,7 +54,7 @@ conflitos_sociais:
     fonte: mte
     fontes_complementares: [cpt]
     obtencao: semiautomatica
-    status: pendente
+    status: implementado
 
   - id: cs06
     tipo: cs06_violencia_indigenas
@@ -96,11 +96,11 @@ impactos_ambientais:
   - id: ia04
     tipo: ia04_cicatriz_fogo
     nome: Cicatriz de fogo
-    descricao: Área com cicatriz de fogo mapeada pelo MapBiomas Fogo.
+    descricao: Área com cicatriz de fogo no ano, em hectares, mapeada pelo MapBiomas Fogo (Coleção 5). Dados disponibilizados pelo MapBiomas.
     unidade: ha
-    fonte: mapbiomas
+    fonte: mapbiomas_fogo
     obtencao: automatica
-    status: pendente
+    status: implementado
 
 producao:
   - id: pr01
@@ -174,7 +174,7 @@ risco_climatico:
     unidade: índice (0-1)
     fonte: adaptabrasil
     obtencao: automatica
-    status: pendente
+    status: implementado
 
 categorias_fundiarias:
   - id: cf01

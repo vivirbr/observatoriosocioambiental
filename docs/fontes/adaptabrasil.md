@@ -21,8 +21,8 @@ exigem um cenário (otimista ou pessimista) e não são usadas.
 | id | Indicador | Setor | Ano de referência | Uso |
 |---|---|---|---|---|
 | 2 | Índice de risco de impacto do estresse hídrico | Recursos hídricos | 2020 | rc01 |
-| 5001 | Risco de impacto da seca na disponibilidade de alimentos | Segurança alimentar | 2017 | rc02 (a confirmar) |
-| 5048 | Risco de impacto da seca no acesso e consumo de alimentos | Segurança alimentar | 2017 | rc02 (a confirmar) |
+| 5001 | Risco de impacto da seca na disponibilidade de alimentos | Segurança alimentar | 2017 | referência |
+| 5048 | Risco de impacto da seca no acesso e consumo de alimentos | Segurança alimentar | 2017 | rc02 |
 
 Escala de 0 (menor risco) a 1 (maior risco). Cobre 5.570 municípios; Boa Esperança do Norte/MT,
 criado em 2025, não tem valor.

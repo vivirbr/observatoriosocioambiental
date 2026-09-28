@@ -6,8 +6,10 @@ todos os anos da série.
 https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html
 """
 
+import difflib
 import re
 import unicodedata
+from functools import cache
 from pathlib import Path
 
 import geopandas as gpd
@@ -64,3 +66,23 @@ def geocodigo_por_nome(municipios: pd.Series, estados: pd.Series) -> pd.Series:
             indice[(normalizar_nome(linha.Municipio), normalizar_nome(uf))] = linha.Geocodigo
     chaves = zip(municipios.map(normalizar_nome), estados.map(normalizar_nome))
     return pd.Series([indice.get(c) for c in chaves], index=municipios.index, dtype="Int64")
+
+
+@cache
+def _nomes_por_uf() -> dict[str, dict[str, int]]:
+    """{sigla UF: {nome normalizado: geocódigo}}"""
+    indice: dict[str, dict[str, int]] = {}
+    for linha in ler().drop(columns="geometry").itertuples():
+        indice.setdefault(linha.UF, {})[normalizar_nome(linha.Municipio)] = linha.Geocodigo
+    return indice
+
+
+def geocodigo_aproximado(nome: str, uf: str, similaridade_minima: float = 0.88) -> int | None:
+    """Geocódigo do município de nome mais parecido dentro da UF (sigla), tolerando erros de
+    digitação (ex.: "COROMADEL" -> Coromandel). None se nada atingir a similaridade mínima."""
+    nomes = _nomes_por_uf().get(uf, {})
+    alvo = normalizar_nome(nome)
+    if alvo in nomes:
+        return nomes[alvo]
+    parecidos = difflib.get_close_matches(alvo, nomes, n=1, cutoff=similaridade_minima)
+    return nomes[parecidos[0]] if parecidos else None

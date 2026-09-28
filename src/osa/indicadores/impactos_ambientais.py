@@ -1,10 +1,13 @@
 """Tema: Impactos ambientais."""
 
+import os
+from concurrent.futures import ProcessPoolExecutor
+
 import pandas as pd
 
 from osa import config
 from osa.comum import geo
-from osa.fontes import ibama, ibge_malhas, icv, inpe_prodes
+from osa.fontes import ibama, ibge_malhas, icv, inpe_prodes, mapbiomas_fogo
 from osa.indicadores import indicador
 
 
@@ -75,3 +78,25 @@ def embargos_ibama() -> pd.DataFrame:
     )
     resultado = contagem.reindex(grade, fill_value=0).reset_index()
     return resultado.rename(columns={"COD_MUNICIPIO": "Geocodigo"}).astype({"Valor": float})
+
+
+# Cada ano de área queimada tem ~500 mil polígonos e leva ~12 min; os anos são processados em
+# paralelo. Cada processo usa alguns GB de memória: ajuste OSA_PROCESSOS à máquina.
+PROCESSOS_FOGO = int(os.environ.get("OSA_PROCESSOS", "3"))
+
+
+def _area_queimada_ano(ano: int) -> pd.DataFrame:
+    return geo.area_por_municipio(mapbiomas_fogo.ler(ano)).assign(Ano=ano)
+
+
+@indicador("ia04")
+def cicatriz_fogo() -> pd.DataFrame:
+    """Área queimada no ano (ha) por município, MapBiomas Fogo Coleção 5."""
+    geo.municipios()  # gera o cache da malha antes de abrir os processos
+    anos = list(mapbiomas_fogo.anos())
+    with ProcessPoolExecutor(PROCESSOS_FOGO) as executor:
+        resultados = []
+        for ano, df in zip(anos, executor.map(_area_queimada_ano, anos)):
+            print(f"  ia04: {ano}")
+            resultados.append(df)
+    return pd.concat(resultados, ignore_index=True)

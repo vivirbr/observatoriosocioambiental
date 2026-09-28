@@ -7,4 +7,4 @@ presente e projeções para 2030 e 2050.
 | ID | Indicador | Índice AdaptaBrasil | Ano |
 |---|---|---|---|
 | rc01 | Risco de estresse hídrico | id 2 | 2020 |
-| rc02 | Risco para segurança alimentar | _a definir entre id 5001 e id 5048_ | 2017 |
+| rc02 | Risco para segurança alimentar | id 5048 (acesso e consumo de alimentos) | 2017 |
