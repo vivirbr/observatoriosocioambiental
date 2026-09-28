@@ -54,10 +54,10 @@ O catálogo completo está em [`catalogo/indicadores.yaml`](catalogo/indicadores
 | Tema | Indicadores | Fontes |
 |---|---|---|
 | Conflitos sociais | cs01–cs06 | CPT, MTE, CIMI |
-| Impactos ambientais | ia01–ia04 | INPE (Prodes), ICV, IBAMA, MapBiomas |
+| [Impactos ambientais](docs/indicadores/impactos_ambientais.md) | ia01–ia04 | [INPE (Prodes)](docs/fontes/inpe_prodes.md), [ICV](docs/fontes/icv.md), [IBAMA](docs/fontes/ibama.md), MapBiomas |
 | Produção | pr01–pr06 | [IBGE Sidra (PAM/PPM)](docs/fontes/ibge_sidra.md) |
-| Risco climático | rc01–rc02 | AdaptaBrasil (MCTI) |
-| [Categorias fundiárias](docs/indicadores/categorias_fundiarias.md) | cf01–cf06 | [FUNAI](docs/fontes/funai.md), [CNUC/MMA](docs/fontes/mma_cnuc.md), [INCRA](docs/fontes/incra.md), Tô no Mapa |
+| [Risco climático](docs/indicadores/risco_climatico.md) | rc01–rc02 | [AdaptaBrasil (MCTI)](docs/fontes/adaptabrasil.md) |
+| [Categorias fundiárias](docs/indicadores/categorias_fundiarias.md) | cf01–cf06 | [FUNAI](docs/fontes/funai.md), [CNUC/MMA](docs/fontes/mma_cnuc.md), [INCRA](docs/fontes/incra.md), [Tô no Mapa](docs/fontes/tonomapa.md) |
 
 ## Como reproduzir
 

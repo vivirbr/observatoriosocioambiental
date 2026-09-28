@@ -29,7 +29,7 @@ Implementada em [`osa.comum.geo.area_por_municipio`](../../src/osa/comum/geo.py)
 | cf02 | UCs de Uso Sustentável | ha | [CNUC/MMA](../fontes/mma_cnuc.md) | UCs com `grupo = Uso Sustentável`, das esferas federal, estadual e municipal, incluindo RPPNs |
 | cf03 | Territórios Quilombolas | ha | [INCRA](../fontes/incra.md) | Todas as fases do reconhecimento (RTID, portaria, decreto, título, CCDRU), exceto título anulado |
 | cf04 | Assentamentos | ha | [INCRA](../fontes/incra.md) | Todos os projetos de assentamento (fases 3 a 7) |
-| cf05 | Comunidades (Tô no Mapa) | comunidades | Tô no Mapa | _pendente_ |
+| cf05 | Comunidades (Tô no Mapa) | comunidades | [Tô no Mapa](../fontes/tonomapa.md) | Comunidades públicas do mapa, contadas no município declarado |
 | cf06 | Aldeias e Terras Indígenas em estudo | ocorrências | [FUNAI](../fontes/funai.md) `aldeias_pontos` + `tis_pontos` | Aldeias ativas (`flag_ativo = A`) + TIs em estudo ainda sem poligonal |
 
 ### cf06: contagem de ocorrências

@@ -6,9 +6,12 @@ todos os anos da série.
 https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html
 """
 
+import re
+import unicodedata
 from pathlib import Path
 
 import geopandas as gpd
+import pandas as pd
 
 from osa.comum.http import baixar
 from osa.comum.io import pasta_coleta, ultima_coleta
@@ -35,9 +38,29 @@ def obter() -> Path:
 
 
 def ler(coleta: Path | None = None) -> gpd.GeoDataFrame:
-    """Retorna Geocodigo, Municipio, UF e geometry (SIRGAS 2000)."""
+    """Retorna Geocodigo, Municipio, UF (sigla), Estado (nome) e geometry (SIRGAS 2000)."""
     coleta = coleta or ultima_coleta(FONTE)
-    gdf = gpd.read_file(_arquivo(coleta), columns=["CD_MUN", "NM_MUN", "SIGLA_UF"])
-    gdf = gdf.rename(columns={"CD_MUN": "Geocodigo", "NM_MUN": "Municipio", "SIGLA_UF": "UF"})
+    gdf = gpd.read_file(_arquivo(coleta), columns=["CD_MUN", "NM_MUN", "SIGLA_UF", "NM_UF"])
+    gdf = gdf.rename(
+        columns={"CD_MUN": "Geocodigo", "NM_MUN": "Municipio", "SIGLA_UF": "UF", "NM_UF": "Estado"}
+    )
     gdf["Geocodigo"] = gdf["Geocodigo"].astype("int64")
     return gdf[~gdf["Geocodigo"].isin(CODIGOS_NAO_MUNICIPIOS)].reset_index(drop=True)
+
+
+def normalizar_nome(nome: str) -> str:
+    """Minúsculas, sem acentos, com hífen e apóstrofo tratados como espaço."""
+    sem_acento = unicodedata.normalize("NFKD", str(nome)).encode("ascii", "ignore").decode()
+    return " ".join(re.sub(r"[-'`´’]", " ", sem_acento).lower().split())
+
+
+def geocodigo_por_nome(municipios: pd.Series, estados: pd.Series) -> pd.Series:
+    """Geocódigo IBGE a partir do nome do município e do nome (ou sigla) do estado.
+    Retorna <NA> onde não houver correspondência exata após normalização."""
+    malha = ler().drop(columns="geometry")
+    indice = {}
+    for linha in malha.itertuples():
+        for uf in (linha.UF, linha.Estado):
+            indice[(normalizar_nome(linha.Municipio), normalizar_nome(uf))] = linha.Geocodigo
+    chaves = zip(municipios.map(normalizar_nome), estados.map(normalizar_nome))
+    return pd.Series([indice.get(c) for c in chaves], index=municipios.index, dtype="Int64")

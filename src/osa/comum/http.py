@@ -27,6 +27,10 @@ def _requisitar(url: str, params: dict | None, stream: bool, tentativas: int, ti
             time.sleep(5 * tentativa)
 
 
+def get_texto(url: str, params: dict | None = None, tentativas: int = 4, timeout: int = 180) -> str:
+    return _requisitar(url, params, False, tentativas, timeout).text
+
+
 def get_json(url: str, params: dict | None = None, tentativas: int = 4, timeout: int = 180):
     return _requisitar(url, params, False, tentativas, timeout).json()
 

@@ -69,29 +69,29 @@ impactos_ambientais:
   - id: ia01
     tipo: ia01_desmatamento_prodes
     nome: Desmatamento (Prodes)
-    descricao: Área desmatada identificada pelo Prodes em todo o território brasileiro.
+    descricao: Área desmatada no ano, em hectares, identificada pelo Prodes em todos os biomas brasileiros. O ano Prodes vai de agosto do ano anterior a julho (ex. 2025 = ago/2024 a jul/2025). Série a partir de 2017, primeiro ano com mapeamento anual em todos os biomas. Dados divulgados pelo Prodes (INPE).
     unidade: ha
     fonte: inpe_prodes
     obtencao: automatica
-    status: pendente
+    status: implementado
 
   - id: ia02
     tipo: ia02_desmatamento_nao_autorizado
     nome: Desmatamento não autorizado
-    descricao: Área desmatada (Prodes) sem autorização de supressão de vegetação nem embargo.
+    descricao: Área desmatada no ano, em hectares, identificada pelo Prodes nos biomas Amazônia e Cerrado, que não possui autorização de supressão de vegetação (ASV), obtida cruzando os polígonos do Prodes com as bases de autorizações. Dados disponibilizados pelo Instituto Centro de Vida (ICV).
     unidade: ha
     fonte: icv
     obtencao: manual
-    status: pendente
+    status: implementado
 
   - id: ia03
     tipo: ia03_embargos_ibama
     nome: Embargos por desmatamento ilegal
-    descricao: Número de embargos aplicados pelo IBAMA em decorrência de desmatamento ilegal.
+    descricao: Número de embargos aplicados pelo IBAMA em decorrência de desmatamento ilegal e outros danos à vegetação (infrações contra a flora), medida administrativa que impede a continuidade da infração. Dados disponibilizados pelo Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis (IBAMA).
     unidade: embargos
     fonte: ibama
     obtencao: automatica
-    status: pendente
+    status: implementado
 
   - id: ia04
     tipo: ia04_cicatriz_fogo
@@ -165,7 +165,7 @@ risco_climatico:
     unidade: índice (0-1)
     fonte: adaptabrasil
     obtencao: automatica
-    status: pendente
+    status: implementado
 
   - id: rc02
     tipo: rc02_risco_seguranca_alimentar
@@ -219,8 +219,8 @@ categorias_fundiarias:
     descricao: Número de comunidades de povos tradicionais, comunidades tradicionais e agricultores familiares registradas no Tô no Mapa.
     unidade: comunidades
     fonte: tonomapa
-    obtencao: semiautomatica
-    status: pendente
+    obtencao: automatica
+    status: implementado
 
   - id: cf06
     tipo: cf06_aldeias_tis_em_estudo
