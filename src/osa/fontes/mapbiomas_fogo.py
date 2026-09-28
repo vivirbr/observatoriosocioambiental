@@ -38,6 +38,11 @@ def obter() -> Path:
     return destino
 
 
+# CRS de todos os arquivos da coleção. O zip de 2009 não traz o .prj.
+CRS = "EPSG:4326"
+
+
 def ler(ano: int, coleta: Path | None = None) -> gpd.GeoDataFrame:
     """Polígonos queimados no ano (todos com DN = 1)."""
-    return gpd.read_file(_arquivo(coleta or ultima_coleta(FONTE), ano), columns=["DN"])
+    gdf = gpd.read_file(_arquivo(coleta or ultima_coleta(FONTE), ano), columns=["DN"])
+    return gdf if gdf.crs else gdf.set_crs(CRS)
