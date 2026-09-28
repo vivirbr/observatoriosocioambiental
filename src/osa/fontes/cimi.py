@@ -39,16 +39,17 @@ _WAYBACK = (
 RELATORIOS = {
     "2003-2005": "https://cimi.org.br/wp-content/uploads/2020/02/relatorio-violencia-contra-povos-indigenas_2003-2005-cimi-completo.pdf",
     # 2006-2016: os links do site do CIMI estão quebrados (404); usam-se as cópias do
-    # Internet Archive ("id_" devolve o arquivo original, sem a barra do Wayback)
+    # Internet Archive ("id_" devolve o arquivo original, sem a barra do Wayback). Algumas
+    # cópias estão truncadas; as datas abaixo foram escolhidas por abrirem por inteiro.
     "2006-2007": _WAYBACK.format("20250805005735", "cimi.org.br", "2006-2007"),
     "2008": _WAYBACK.format("20250805005735", "cimi.org.br", "2008"),
     "2009": _WAYBACK.format("20250805005735", "cimi.org.br", "2009"),
     "2010": _WAYBACK.format("20240228155153", "www.cimi.org.br", "2010"),
     "2011": _WAYBACK.format("20250805005735", "cimi.org.br", "2011"),
     "2012": _WAYBACK.format("20250805005735", "cimi.org.br", "2012"),
-    "2013": _WAYBACK.format("20231211213717", "www.cimi.org.br", "2013"),
+    "2013": _WAYBACK.format("20221205184240", "cimi.org.br", "2013"),
     "2014": _WAYBACK.format("20260819000247", "www.cimi.org.br", "2014"),
-    "2015": _WAYBACK.format("20231211230357", "cimi.org.br", "2015"),
+    "2015": _WAYBACK.format("20221205184108", "www.cimi.org.br", "2015"),
     "2016": _WAYBACK.format("20260819000247", "www.cimi.org.br", "2016"),
     "2017": "https://cimi.org.br/wp-content/uploads/2018/09/Relatorio-violencia-contra-povos-indigenas_2017-Cimi.pdf",
     "2018": "https://cimi.org.br/wp-content/uploads/2019/09/relatorio-violencia-contra-os-povos-indigenas-brasil-2018.pdf",
@@ -70,11 +71,44 @@ UFS = {
     "Santa Catarina": "SC", "São Paulo": "SP", "Sergipe": "SE", "Tocantins": "TO",
 }
 
-_TOTAL = re.compile(r"^(\d+)\s+casos?(?:\s*[—–-]\s*\d+\s+v[íi]timas?)?$")
-_CAMPO = re.compile(
-    r"^(VÍTIMA\(S\)|VÍTIMA|POVO\(S\)|POVO|TERRA INDÍGENA|MUNICÍPIO|LOCAL DA OCORRÊNCIA|"
-    r"TIPO DE DANO/CONFLITO|DESCRIÇÃO|MEIO EMPREGADO):\s*(.*)$"
+_SIGLAS = set(UFS.values())
+_UF_POR_NOME = {k.upper(): v for k, v in UFS.items()}
+
+# Totais por estado, em uma linha ("AL – 2 caso(s) – 2 Vítima(s)", "Mato Grosso do Sul: 23
+# casos", "PARANÁ - 1 Caso") ou em duas ("Acre" / "1 caso", a partir de ~2020)
+_UF_E_TOTAL = re.compile(
+    r"^(?P<uf>[A-Za-zÀ-ÿ ]+?)\s*[–—:-]\s*(?P<n>\d+)\s*casos?(?:\(s\))?\b.*$", re.IGNORECASE
 )
+_TOTAL = re.compile(r"^(?P<n>\d+)\s*casos?(?:\(s\))?\b(?:\s*[—–-]\s*\d+\s*v[íi]timas?(?:\(s\))?)?\s*[—–-]?$", re.IGNORECASE)
+_TOTAL_CATEGORIA = re.compile(r"^total de casos:\s*(?P<n>\d+)", re.IGNORECASE)
+_DATA = re.compile(r"^(?:\d{1,2}[./-])?(?:\d{1,2}[./-])?(?P<ano>(?:19|20)\d{2})$")
+_CAMPO = re.compile(r"^(?P<rotulo>[A-Za-zÀ-ÿ /()]{3,40}?)\s*:\s*(?P<valor>.*)$")
+
+# Rótulos que identificam o caso; a repetição de um deles abre um caso novo
+_ROTULOS = {
+    "VÍTIMA": "VÍTIMA", "VÍTIMA(S)": "VÍTIMA", "VÍTIMAS": "VÍTIMA",
+    "POVO": "POVO", "POVO(S)": "POVO", "POVOS": "POVO",
+    "TERRA INDÍGENA": "TERRA INDÍGENA",
+    "MUNICÍPIO": "MUNICÍPIO", "MUNICÍPIOS": "MUNICÍPIO",
+    "LOCAL DA OCORRÊNCIA": "LOCAL DA OCORRÊNCIA",
+    "TIPO DE DANO/CONFLITO": "TIPO DE DANO/CONFLITO", "TIPO DE DANO": "TIPO DE DANO/CONFLITO",
+    "TIPO DE CONFLITO": "TIPO DE DANO/CONFLITO", "TIPO DE CONFLITO/ENVOLVIDOS": "TIPO DE DANO/CONFLITO",
+    "DESCRIÇÃO": "DESCRIÇÃO",
+}
+
+
+# Rótulos cuja repetição sempre abre um caso novo; os demais só abrem depois da descrição.
+# O formato muda entre edições, e cada relatório usa o modo que reproduz mais totais impressos.
+_MODOS = {
+    "descricao": {"DESCRIÇÃO"},
+    "identificadores": {"DESCRIÇÃO", "TERRA INDÍGENA", "MUNICÍPIO"},
+    "qualquer": set(_ROTULOS.values()),
+}
+
+
+def _uf(texto: str) -> str | None:
+    texto = texto.strip().upper()
+    return texto if texto in _SIGLAS else _UF_POR_NOME.get(texto)
 
 
 def _arquivo(coleta: Path, ano: int | str) -> Path:
@@ -108,41 +142,88 @@ def texto_em_colunas(pdf_path: Path) -> list[str]:
     return linhas
 
 
-def interpretar(linhas: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Retorna (casos, totais).
+def interpretar(linhas: list[str], modo: str = "identificadores") -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Retorna (casos, blocos).
 
-    casos: uma linha por caso, com categoria, UF e os campos rotulados.
-    totais: os totais impressos nos cabeçalhos (categoria, UF ou None para o total da
-    categoria, número de casos), usados para conferir a extração.
+    casos: uma linha por caso, com categoria, UF, bloco, ano da data do caso (quando houver)
+    e os campos rotulados.
+    blocos: um por cabeçalho de estado, com o total impresso ("casos_impressos"), para
+    conferir a extração.
+
+    Um caso novo começa numa linha de data seguida de rótulo, na repetição de um rótulo
+    de _MODOS[modo], ou quando outro rótulo se repete depois da descrição do caso atual. Os rótulos são comparados em maiúsculas (alguns relatórios trazem
+    "MUnicípio", "descriÇÃo" por causa da fonte).
     """
-    casos, totais = [], []
-    categoria, uf, pendente = None, None, {}
+    casos, blocos = [], []
+    estado = {"categoria": None, "UF": None, "bloco": None}
+    pendente: dict = {}
+    data_pendente = None
+
+    def fechar():
+        nonlocal pendente
+        if any(k in pendente for k in _ROTULOS.values()):
+            casos.append({**estado, **pendente})
+        pendente = {}
+
+    def abrir_bloco(uf, n):
+        fechar()
+        estado["UF"], estado["bloco"] = uf, len(blocos)
+        blocos.append({"bloco": len(blocos), "categoria": estado["categoria"], "UF": uf, "casos_impressos": n})
+
     for i, bruta in enumerate(linhas):
         linha = bruta.strip()
-        if m := _TOTAL.match(linha):
-            anterior = linhas[i - 1].strip() if i else ""
-            if anterior in UFS:
-                uf = UFS[anterior]
-                totais.append((categoria, uf, int(m[1])))
-            else:
-                categoria, uf = anterior, None
-                totais.append((categoria, None, int(m[1])))
-            pendente = {}
+        if not linha:
+            continue
+        anterior = linhas[i - 1].strip() if i else ""
+        if (m := _TOTAL.match(linha)) and _uf(anterior):
+            abrir_bloco(_uf(anterior), int(m["n"]))
+            continue
+        if (m := _UF_E_TOTAL.match(linha)) and _uf(m["uf"]):
+            abrir_bloco(_uf(m["uf"]), int(m["n"]))
+            continue
+        if m := (_TOTAL.match(linha) or _TOTAL_CATEGORIA.match(linha)):
+            fechar()
+            if _TOTAL.match(linha):
+                estado["categoria"] = anterior
+            estado["UF"], estado["bloco"] = None, None
+            continue
+        if m := _DATA.match(linha):
+            proxima = next((x.strip() for x in linhas[i + 1:i + 3] if x.strip()), "")
+            if (c := _CAMPO.match(proxima)) and c["rotulo"].strip().upper() in _ROTULOS:
+                fechar()
+                data_pendente = m["ano"]
+                pendente["ano_caso"] = int(data_pendente)
             continue
         if m := _CAMPO.match(linha):
-            rotulo = m[1].replace("(S)", "")
-            if rotulo == "DESCRIÇÃO":
-                casos.append({"categoria": categoria, "UF": uf, **pendente})
-                pendente = {}
-            elif rotulo in ("VÍTIMA", "POVO", "TERRA INDÍGENA", "MUNICÍPIO", "LOCAL DA OCORRÊNCIA",
-                            "TIPO DE DANO/CONFLITO"):
-                pendente[rotulo] = m[2].strip()
-    return (pd.DataFrame(casos),
-            pd.DataFrame(totais, columns=["categoria", "UF", "casos_impressos"]))
+            rotulo = _ROTULOS.get(m["rotulo"].strip().upper())
+            if rotulo is None:
+                continue
+            # Um caso pode listar a mesma informação mais de uma vez (duas vítimas, dois povos);
+            # só se abre um caso novo quando o rótulo se repete depois da descrição do atual.
+            if rotulo in pendente and (rotulo in _MODOS[modo] or "DESCRIÇÃO" in pendente):
+                fechar()
+            pendente.setdefault(rotulo, m["valor"].strip())
+    fechar()
+    return pd.DataFrame(casos), pd.DataFrame(blocos, columns=["bloco", "categoria", "UF", "casos_impressos"])
 
 
-def ler(ano: int | str, coleta: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return interpretar(texto_em_colunas(_arquivo(coleta or ultima_coleta(FONTE), ano)))
+def conferir(casos: pd.DataFrame, blocos: pd.DataFrame) -> pd.DataFrame:
+    """Blocos de estado com o total impresso e o número de casos lidos."""
+    lidos = casos.groupby("bloco").size().rename("lidos") if len(casos) else pd.Series(name="lidos", dtype=int)
+    return blocos.set_index("bloco").join(lidos).fillna({"lidos": 0}).astype({"lidos": int})
+
+
+def ler(ano: int | str, coleta: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame, str]:
+    """(casos, conferência por bloco, modo escolhido) de um relatório."""
+    linhas = texto_em_colunas(_arquivo(coleta or ultima_coleta(FONTE), ano))
+    melhor = None
+    for modo in _MODOS:
+        casos, blocos = interpretar(linhas, modo)
+        conferencia = conferir(casos, blocos)
+        acertos = int((conferencia.casos_impressos == conferencia.lidos).sum())
+        if melhor is None or acertos > melhor[0]:
+            melhor = (acertos, casos, conferencia, modo)
+    return melhor[1], melhor[2], melhor[3]
 
 
 # Separadores de listas de municípios ("Dourados e Caarapó", "A, B", "A/B")
