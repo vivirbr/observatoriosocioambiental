@@ -7,6 +7,7 @@ import pandas as pd
 
 from osa import config
 from osa.comum import geo
+from osa.comum.io import ultima_coleta
 from osa.fontes import ibama, ibge_malhas, icv, inpe_prodes, mapbiomas_fogo
 from osa.indicadores import indicador
 
@@ -81,12 +82,21 @@ def embargos_ibama() -> pd.DataFrame:
 
 
 # Cada ano de área queimada tem ~500 mil polígonos e leva ~12 min; os anos são processados em
-# paralelo. Cada processo usa alguns GB de memória: ajuste OSA_PROCESSOS à máquina.
-PROCESSOS_FOGO = int(os.environ.get("OSA_PROCESSOS", "3"))
+# paralelo e cada processo usa ~3 GB de memória. Ajuste OSA_PROCESSOS à máquina (padrão 2).
+PROCESSOS_FOGO = int(os.environ.get("OSA_PROCESSOS", "2"))
 
 
 def _area_queimada_ano(ano: int) -> pd.DataFrame:
-    return geo.area_por_municipio(mapbiomas_fogo.ler(ano)).assign(Ano=ano)
+    """Área queimada por município em um ano, com cache em data/interim: se o processamento for
+    interrompido, os anos já calculados não são refeitos."""
+    coleta = ultima_coleta(mapbiomas_fogo.FONTE)
+    cache_arq = config.INTERIM / mapbiomas_fogo.FONTE / coleta.name / f"area_{ano}.parquet"
+    if cache_arq.exists():
+        return pd.read_parquet(cache_arq)
+    df = geo.area_por_municipio(mapbiomas_fogo.ler(ano, coleta)).assign(Ano=ano)
+    cache_arq.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(cache_arq)
+    return df
 
 
 @indicador("ia04")

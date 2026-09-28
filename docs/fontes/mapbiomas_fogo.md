@@ -29,5 +29,8 @@ Para 2024 a soma nacional deu 30,2 Mha, compatível com o total divulgado pelo M
 - O painel da plataforma já mostra a **Coleção 5.1** (out/2026); o bucket público tem a
   **Coleção 5**. Pode haver pequenas diferenças entre as duas.
 - O MapBiomas também publica a área queimada **mensal**; o ia04 usa só a anual.
-- O processamento é pesado (~12 min por ano). Os anos rodam em paralelo; o número de processos
-  pode ser ajustado com a variável de ambiente `OSA_PROCESSOS` (padrão 3).
+- O processamento é pesado: ~12 min e ~3 GB de memória por ano. Os anos rodam em paralelo; o
+  número de processos é ajustado pela variável de ambiente `OSA_PROCESSOS` (padrão 2). Cada ano
+  calculado fica salvo em `data/interim/mapbiomas_fogo/`, e uma execução interrompida retoma de
+  onde parou. Em máquinas com pouca memória, rode fora do editor:
+  `OSA_PROCESSOS=1 nohup python -m osa processar ia04 > ia04.log 2>&1 &`
