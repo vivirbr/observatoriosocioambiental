@@ -184,7 +184,7 @@ categorias_fundiarias:
     unidade: ha
     fonte: funai
     obtencao: automatica
-    status: pendente
+    status: implementado
 
   - id: cf02
     tipo: cf02_ucs_uso_sustentavel
@@ -193,7 +193,7 @@ categorias_fundiarias:
     unidade: ha
     fonte: icmbio
     obtencao: automatica
-    status: pendente
+    status: implementado
 
   - id: cf03
     tipo: cf03_territorios_quilombolas

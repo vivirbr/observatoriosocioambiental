@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-geo = ["geopandas>=0.14", "pyogrio>=0.7"]
+geo = ["geopandas>=1.0", "pyogrio>=0.7", "pyarrow>=14"]
 dev = ["pytest>=8.0"]
 
 [project.scripts]

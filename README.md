@@ -21,6 +21,8 @@ Todo indicador gera um arquivo `data/processed/<tema>/<tipo>.csv` com as colunas
 | `Valor` | Valor do indicador, na unidade informada no catálogo |
 | `Tipo` | Identificador do indicador, por exemplo `pr06_soja_area_plantada` |
 
+Indicadores espaciais usam a [malha municipal do IBGE](docs/fontes/ibge_malhas.md) de 2025 como referência.
+
 Quando a fonte não tem dado para um município e ano, a linha não aparece. Quando a fonte informa zero, a linha aparece com `Valor = 0`.
 
 ## Estrutura do repositório
@@ -31,7 +33,7 @@ observatoriosocioambiental/
 ├── src/osa/
 │   ├── fontes/                 # obtenção: um módulo por fonte, salva em data/raw/<fonte>/<data>/
 │   ├── indicadores/            # processamento: um módulo por tema, uma função por indicador
-│   ├── comum/                  # utilitários compartilhados (I/O, validação)
+│   ├── comum/                  # utilitários compartilhados (I/O, HTTP, validação, geo)
 │   └── pipeline.py             # padroniza, valida e salva cada indicador
 ├── data/
 │   ├── raw/                    # dados brutos baixados (não versionados)
@@ -55,7 +57,7 @@ O catálogo completo está em [`catalogo/indicadores.yaml`](catalogo/indicadores
 | Impactos ambientais | ia01–ia04 | INPE (Prodes), ICV, IBAMA, MapBiomas |
 | Produção | pr01–pr06 | [IBGE Sidra (PAM/PPM)](docs/fontes/ibge_sidra.md) |
 | Risco climático | rc01–rc02 | AdaptaBrasil (MCTI) |
-| Categorias fundiárias | cf01–cf05 | FUNAI, ICMBio, INCRA, Tô no Mapa |
+| [Categorias fundiárias](docs/indicadores/categorias_fundiarias.md) | cf01–cf05 | [FUNAI](docs/fontes/funai.md), [ICMBio](docs/fontes/icmbio.md), INCRA, Tô no Mapa |
 
 ## Como reproduzir
 
@@ -65,7 +67,7 @@ Requer Python 3.11 ou superior.
 git clone https://github.com/vivirbr/observatoriosocioambiental.git
 cd observatoriosocioambiental
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,geo]"
 
 python -m osa listar                   # indicadores e status
 python -m osa obter ibge_sidra         # baixa os dados brutos de uma fonte

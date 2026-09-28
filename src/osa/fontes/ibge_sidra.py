@@ -10,15 +10,14 @@ Documentação da API: https://servicodados.ibge.gov.br/api/docs/agregados?versa
 """
 
 import json
-import time
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
-import requests
 
 from osa import config
+from osa.comum.http import get_json
 from osa.comum.io import pasta_coleta, ultima_coleta
 
 FONTE = "ibge_sidra"
@@ -46,20 +45,8 @@ CONSULTAS = {
 }
 
 
-def _get(url: str, params: dict | None = None, tentativas: int = 4) -> list | dict:
-    for tentativa in range(1, tentativas + 1):
-        try:
-            resp = requests.get(url, params=params, timeout=180)
-            resp.raise_for_status()
-            return resp.json()
-        except (requests.RequestException, ValueError):
-            if tentativa == tentativas:
-                raise
-            time.sleep(5 * tentativa)
-
-
 def periodos_disponiveis(tabela: int) -> list[int]:
-    return [int(p["id"]) for p in _get(f"{URL_BASE}/{tabela}/periodos")]
+    return [int(p["id"]) for p in get_json(f"{URL_BASE}/{tabela}/periodos")]
 
 
 def _url_valores(c: Consulta, ano: int) -> tuple[str, dict]:
@@ -89,7 +76,7 @@ def obter(anos: range | None = None) -> Path:
                 continue
             url, params = _url_valores(consulta, ano)
             print(f"  {nome} {ano}")
-            arquivo.write_text(json.dumps(_get(url, params), ensure_ascii=False), encoding="utf-8")
+            arquivo.write_text(json.dumps(get_json(url, params), ensure_ascii=False), encoding="utf-8")
 
     manifesto = {
         "fonte": FONTE,
