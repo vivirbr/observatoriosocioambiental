@@ -5,12 +5,15 @@
     python -m osa processar pr01 pr06
     python -m osa processar --tema producao
     python -m osa processar --todos
+    python -m osa consolidar
 """
 
 import argparse
 import sys
 
-from osa import catalogo, fontes, indicadores, pipeline
+import pandas as pd
+
+from osa import catalogo, consolidacao, fontes, indicadores, pipeline
 
 
 def cmd_listar(_args) -> None:
@@ -61,6 +64,14 @@ def cmd_processar(args) -> int:
     return 1 if falhas else 0
 
 
+def cmd_consolidar(_args) -> None:
+    destino, ausentes = consolidacao.consolidar()
+    df = pd.read_csv(destino, usecols=["Tipo"])
+    print(f"{destino}: {len(df)} linhas, {df['Tipo'].nunique()} indicadores")
+    if ausentes:
+        print(f"Sem CSV (não incluídos): {', '.join(ausentes)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="osa", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -77,6 +88,8 @@ def main() -> int:
     grupo.add_argument("--tema")
     grupo.add_argument("--todos", action="store_true", help="todos os indicadores implementados")
 
+    sub.add_parser("consolidar", help="junta todos os indicadores em um único CSV")
+
     args = parser.parse_args()
     if args.comando == "listar":
         cmd_listar(args)
@@ -84,6 +97,8 @@ def main() -> int:
         cmd_obter(args)
     elif args.comando == "processar":
         return cmd_processar(args)
+    elif args.comando == "consolidar":
+        cmd_consolidar(args)
     return 0
 
 
