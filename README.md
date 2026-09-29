@@ -94,6 +94,23 @@ A maioria das fontes é baixada automaticamente por `python -m osa obter <fonte>
 | [INCRA](docs/fontes/incra.md) | `data/manual/incra/` (versionado) | Os servidores do INCRA não respondem de todas as redes |
 | [ICV](docs/fontes/icv.md) | `data/manual/icv/` (o geodatabase fica fora do git, > 100 MB) | Base cedida pelo ICV |
 
+## Índice de pressão social
+
+Além dos indicadores, o CSV final traz uma nota de 0 a 100 para cada tema (`tema_<tema>`) e o índice de **pressão social** (`pressao_social`), em que **100 = maior pressão**. O cálculo é feito por [`src/osa/indice.py`](src/osa/indice.py) ao rodar `python -m osa consolidar`:
+
+1. **Nota de cada indicador (0–100):** percentil com zero fixo, calculado sobre toda a série 2002–2025. O menor valor (em geral 0) recebe 0, o maior recebe 100, e empates recebem a mesma nota.
+2. **Nota de cada tema (0–100):** média das notas dos indicadores do tema disponíveis no município e ano, escalonada de novo de 0 a 100.
+3. **Pressão social (0–100):** média das notas dos temas disponíveis no município e ano, escalonada de 0 a 100.
+
+Regras adotadas:
+
+- **Só entram os valores existentes.** Se num município e ano há 8 de 10 indicadores, a média é dividida por 8.
+- **Valor maior = mais pressão** em todos os indicadores, inclusive nas categorias fundiárias.
+- **Valores absolutos**, sem dividir pela área do município. Municípios grandes, sobretudo na Amazônia, tendem a ter notas mais altas por somarem mais hectares.
+- **Temas sem série anual** (categorias fundiárias, situação de 2025, e risco climático, anos de referência 2017 e 2020) entram com o mesmo valor em todos os anos.
+
+Cuidados de leitura: temas com muitos zeros, como conflitos sociais, ficam quase binários (quem tem ao menos um caso no ano vai para perto do topo). Anos em que uma fonte entra ou sai (2002, sem conflitos sociais, e 2025, sem rebanho bovino e sem o dado do ICV) têm saltos que não são mudança real de pressão. Detalhes em [`docs/indicadores/pressao_social.md`](docs/indicadores/pressao_social.md).
+
 ## Como reproduzir
 
 Requer Python 3.11 ou superior.
