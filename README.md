@@ -23,7 +23,7 @@ Todo indicador gera um arquivo `data/processed/<tema>/<tipo>.csv` com as colunas
 
 Indicadores espaciais usam a [malha municipal do IBGE](docs/fontes/ibge_malhas.md) de 2025 como referência.
 
-Quando a fonte não tem dado para um município e ano, a linha não aparece. Quando a fonte informa zero, a linha aparece com `Valor = 0`.
+Nos indicadores de área e de contagem, municípios sem ocorrência no ano aparecem com `Valor = 0`. Quando a fonte não tem dado para um município e ano (por exemplo, sigilo no IBGE ou município fora da cobertura), a linha não aparece. As exceções estão na documentação de cada indicador.
 
 ## Estrutura do repositório
 
@@ -49,15 +49,47 @@ observatoriosocioambiental/
 
 ## Indicadores
 
-O catálogo completo está em [`catalogo/indicadores.yaml`](catalogo/indicadores.yaml). O status atual pode ser consultado com `python -m osa listar`.
+O catálogo completo, com nome, descrição e unidade, está em [`catalogo/indicadores.yaml`](catalogo/indicadores.yaml). O status atual pode ser consultado com `python -m osa listar`.
 
 | Tema | Indicadores | Fontes |
 |---|---|---|
-| [Conflitos sociais](docs/indicadores/conflitos_sociais.md) | cs01–cs06 | CPT, [MTE](docs/fontes/mte.md), [CIMI](docs/fontes/cimi.md) |
-| [Impactos ambientais](docs/indicadores/impactos_ambientais.md) | ia01–ia04 | [INPE (Prodes)](docs/fontes/inpe_prodes.md), [ICV](docs/fontes/icv.md), [IBAMA](docs/fontes/ibama.md), [MapBiomas Fogo](docs/fontes/mapbiomas_fogo.md) |
-| Produção | pr01–pr06 | [IBGE Sidra (PAM/PPM)](docs/fontes/ibge_sidra.md) |
-| [Risco climático](docs/indicadores/risco_climatico.md) | rc01–rc02 | [AdaptaBrasil (MCTI)](docs/fontes/adaptabrasil.md) |
+| [Produção](docs/indicadores/producao.md) | pr01–pr06 | [IBGE Sidra (PAM/PPM)](docs/fontes/ibge_sidra.md) |
 | [Categorias fundiárias](docs/indicadores/categorias_fundiarias.md) | cf01–cf06 | [FUNAI](docs/fontes/funai.md), [CNUC/MMA](docs/fontes/mma_cnuc.md), [INCRA](docs/fontes/incra.md), [Tô no Mapa](docs/fontes/tonomapa.md) |
+| [Impactos ambientais](docs/indicadores/impactos_ambientais.md) | ia01–ia04 | [INPE (Prodes)](docs/fontes/inpe_prodes.md), [ICV](docs/fontes/icv.md), [IBAMA](docs/fontes/ibama.md), [MapBiomas Fogo](docs/fontes/mapbiomas_fogo.md) |
+| [Risco climático](docs/indicadores/risco_climatico.md) | rc01–rc02 | [AdaptaBrasil (MCTI)](docs/fontes/adaptabrasil.md) |
+| [Conflitos sociais](docs/indicadores/conflitos_sociais.md) | cs01–cs06 | CPT, [MTE](docs/fontes/mte.md), [CIMI](docs/fontes/cimi.md) |
+
+### Situação
+
+**20 de 24 indicadores prontos.** Os de conflitos por terra, água, trabalho escravo e violência no campo (cs01–cs04) aguardam os dados municipais da CPT: o painel público só traz totais por estado.
+
+| ID | Indicador | Anos | Situação |
+|---|---|---|---|
+| pr01–pr06 | Borracha, rebanho bovino, cacau, café, dendê e soja | 2002–2025 (bovino até 2024) | ✅ |
+| cf01 | Terras Indígenas (ha) | situação atual (2025) | ✅ |
+| cf02 | UCs de Uso Sustentável (ha) | situação atual (2025) | ✅ |
+| cf03 | Territórios Quilombolas (ha) | situação atual (2025) | ✅ |
+| cf04 | Assentamentos (ha) | situação atual (2025) | ✅ |
+| cf05 | Comunidades no Tô no Mapa | situação atual (2025) | ✅ |
+| cf06 | Aldeias e Terras Indígenas em estudo | situação atual (2025) | ✅ |
+| ia01 | Desmatamento Prodes (ha) | 2017–2025 | ✅ |
+| ia02 | Desmatamento sem autorização de supressão (ha) | 2017–2024 | ✅ |
+| ia03 | Embargos do IBAMA por dano à vegetação | 2002–2025 | ✅ |
+| ia04 | Cicatriz de fogo (ha) | 2002–2025 | ✅ |
+| rc01 | Risco de estresse hídrico (0–1) | 2020 | ✅ |
+| rc02 | Risco para segurança alimentar (0–1) | 2017 | ✅ |
+| cs01–cs04 | Conflitos por terra e água, trabalho escravo e violência no campo (CPT) | — | ⏳ aguardando dados da CPT |
+| cs05 | Trabalhadores no cadastro de empregadores do MTE | 2018–2025 | ✅ |
+| cs06 | Violência contra povos indígenas (CIMI) | 2003–2025 | ✅ |
+
+### Fontes obtidas manualmente
+
+A maioria das fontes é baixada automaticamente por `python -m osa obter <fonte>`. Duas não são:
+
+| Fonte | Onde colocar | Por quê |
+|---|---|---|
+| [INCRA](docs/fontes/incra.md) | `data/manual/incra/` (versionado) | Os servidores do INCRA não respondem de todas as redes |
+| [ICV](docs/fontes/icv.md) | `data/manual/icv/` (o geodatabase fica fora do git, > 100 MB) | Base cedida pelo ICV |
 
 ## Como reproduzir
 
@@ -77,6 +109,19 @@ python -m osa processar --todos        # todos os implementados
 
 pytest                                 # testes
 ```
+
+Os dados brutos e os resultados ficam em `data/`, fora do git. Cada coleta é guardada em `data/raw/<fonte>/<AAAA-MM-DD>/`, e o processamento usa sempre a coleta mais recente.
+
+### Processamentos pesados
+
+A maior parte dos indicadores roda em segundos ou poucos minutos. Os mais demorados:
+
+| Indicador | Tempo aproximado | Observação |
+|---|---|---|
+| ia01 (Prodes) | ~20 min | ~740 MB de dados brutos |
+| ia02 (ICV) | ~20 min | |
+| ia04 (MapBiomas Fogo) | ~15 min **por ano** (~6 h no total) | ~3 GB de memória por processo. Rode fora do editor, com `OSA_PROCESSOS=1 nohup python -m osa processar ia04 > ia04.log 2>&1 &`. Cada ano fica salvo em `data/interim/` e uma execução interrompida retoma de onde parou. |
+| cs06 (CIMI) | ~1 h na primeira vez | Extração de texto de 20 PDFs, guardada em cache |
 
 ### Como adicionar um indicador
 
