@@ -16,7 +16,7 @@ conflitos_sociais:
     unidade: ocorrências
     fonte: cpt
     obtencao: manual
-    status: pendente
+    status: implementado
 
   - id: cs02
     tipo: cs02_conflitos_agua
@@ -25,7 +25,7 @@ conflitos_sociais:
     unidade: ocorrências
     fonte: cpt
     obtencao: manual
-    status: pendente
+    status: implementado
 
   - id: cs03
     tipo: cs03_trabalho_escravo_cpt
@@ -34,7 +34,7 @@ conflitos_sociais:
     unidade: ocorrências
     fonte: cpt
     obtencao: manual
-    status: pendente
+    status: implementado
 
   - id: cs04
     tipo: cs04_pessoas_vitimas_violencia
@@ -44,7 +44,7 @@ conflitos_sociais:
     fonte: cpt
     fontes_complementares: [mte]
     obtencao: manual
-    status: pendente
+    status: implementado
 
   - id: cs05
     tipo: cs05_trabalho_escravo_mte

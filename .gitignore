@@ -22,3 +22,6 @@ venv/
 # Dados manuais grandes demais para o GitHub (> 100 MB): documentados em docs/fontes/
 data/manual/icv/*.gdb.zip
 ia04.log
+# Planilhas da CPT: contêm dados pessoais de vítimas (nomes, idade, raça/cor etc.) e não
+# devem ser publicadas; ver docs/fontes/cpt.md
+data/manual/cpt/*.xlsx

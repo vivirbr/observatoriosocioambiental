@@ -2,12 +2,25 @@
 
 | ID | Indicador | Unidade | Fonte | Situação |
 |---|---|---|---|---|
-| cs01 | Conflitos por terra | ocorrências | CPT | _pendente_ |
-| cs02 | Conflitos pela água | ocorrências | CPT | _pendente_ |
-| cs03 | Trabalho escravo (CPT) | ocorrências | CPT | _pendente_ |
-| cs04 | Pessoas vítimas de violência no campo | pessoas | CPT | _pendente_ |
+| cs01 | Conflitos por terra | ocorrências | [CPT](../fontes/cpt.md) | pronto |
+| cs02 | Conflitos pela água | ocorrências | [CPT](../fontes/cpt.md) | pronto |
+| cs03 | Trabalho escravo (CPT) | ocorrências | [CPT](../fontes/cpt.md) | pronto |
+| cs04 | Pessoas vítimas de violência no campo | pessoas | [CPT](../fontes/cpt.md) | pronto |
 | cs05 | Trabalhadores em situação análoga à escravidão | trabalhadores | [MTE](../fontes/mte.md) | pronto |
 | cs06 | Violência contra povos indígenas | casos | [CIMI](../fontes/cimi.md) | pronto |
+
+## cs01–cs04: Conflitos no Campo (CPT)
+
+Contagens por município primário do conflito e ano, de 2002 a 2025, a partir das planilhas do
+CEDOC/CPT. Municípios sem registro no ano recebem 0.
+
+- **cs01:** ocorrências do eixo terra (conflitos por terra, ocupações/retomadas e acampamentos).
+- **cs02:** ocorrências de conflitos pela água.
+- **cs03:** ocorrências de trabalho escravo rural.
+- **cs04:** pessoas vítimas de violência (cada pessoa conta uma vez, mesmo tendo sofrido mais de
+  um tipo de violência).
+
+Detalhes e conferência na [documentação da fonte](../fontes/cpt.md).
 
 ## cs05: cadastro de empregadores do MTE
 

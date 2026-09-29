@@ -2,7 +2,8 @@
 
 import pandas as pd
 
-from osa.fontes import cimi, ibge_malhas, mte
+from osa import config
+from osa.fontes import cimi, cpt, ibge_malhas, mte
 from osa.indicadores import indicador
 
 
@@ -48,3 +49,44 @@ def violencia_indigenas() -> pd.DataFrame:
     contagem = casos.groupby(["Geocodigo", "Ano"]).size().rename("Valor")
     grade = pd.MultiIndex.from_product([ibge_malhas.ler()["Geocodigo"], anos], names=["Geocodigo", "Ano"])
     return contagem.reindex(grade, fill_value=0).reset_index().astype({"Valor": float})
+
+
+def _por_municipio_e_ano(registros: pd.DataFrame, coluna: str | None) -> pd.DataFrame:
+    """Soma `coluna` (ou conta registros, se None) por município e ano, com 0 para os municípios
+    sem registro em cada ano da série."""
+    municipios = ibge_malhas.ler()["Geocodigo"]
+    fora = ~registros["Geocodigo"].isin(municipios)
+    if fora.any():
+        print(f"  {fora.sum()} registros com código de município fora da malha descartados")
+    registros = registros[~fora].astype({"Geocodigo": "int64"})
+    agrupado = registros.groupby(["Geocodigo", "Ano"])
+    valores = (agrupado[coluna].sum() if coluna else agrupado.size()).rename("Valor")
+    grade = pd.MultiIndex.from_product(
+        [municipios, range(config.ANO_INICIO, config.ANO_FIM + 1)], names=["Geocodigo", "Ano"]
+    )
+    return valores.reindex(grade, fill_value=0).reset_index().astype({"Valor": float})
+
+
+@indicador("cs01")
+def conflitos_terra() -> pd.DataFrame:
+    """Ocorrências de conflitos por terra (CPT), pelo município primário do conflito."""
+    return _por_municipio_e_ano(cpt.ler("terra"), "Numero De Conflitos")
+
+
+@indicador("cs02")
+def conflitos_agua() -> pd.DataFrame:
+    """Ocorrências de conflitos pela água (CPT), pelo município primário do conflito."""
+    return _por_municipio_e_ano(cpt.ler("agua"), "Numero De Conflitos")
+
+
+@indicador("cs03")
+def trabalho_escravo_cpt() -> pd.DataFrame:
+    """Ocorrências de trabalho escravo rural (CPT): cada linha da planilha é uma ocorrência."""
+    return _por_municipio_e_ano(cpt.ler("trabalho"), None)
+
+
+@indicador("cs04")
+def pessoas_vitimas_violencia() -> pd.DataFrame:
+    """Pessoas vítimas de violência no campo (CPT). Usa a planilha de número de vítimas, em que
+    cada pessoa conta uma vez mesmo tendo sofrido mais de um tipo de violência."""
+    return _por_municipio_e_ano(cpt.ler("vitimas"), "Numero De Pessoas")

@@ -32,10 +32,10 @@ Decisões do projeto:
 
 ## Leitura dos resultados
 
-- **Temas com muitos zeros ficam quase binários.** Em conflitos sociais, a maioria dos municípios
-  não tem nenhum caso no ano e fica em 0; os que têm ao menos um caso ficam perto do topo. A média
-  nacional do tema é ~3.
+- **Temas com muitos zeros tendem a ficar binários.** Em conflitos sociais, a maioria dos
+  municípios não tem nenhum registro no ano e fica em 0. Com os seis indicadores (CPT, MTE e CIMI)
+  o efeito é menor, mas a média nacional do tema segue baixa (~12).
 - **Mudanças na cobertura mudam o índice.** Como a média usa só os temas e indicadores disponíveis,
-  anos em que entra ou sai uma fonte têm saltos que não são mudança real de pressão. Exemplos:
-  2002 (ainda sem conflitos sociais, que começam em 2003) e 2025 (sem rebanho bovino e sem o
-  desmatamento sem ASV do ICV). Comparações entre esses anos e os demais pedem cautela.
+  anos em que entra ou sai uma fonte têm saltos que não são mudança real de pressão. Exemplo:
+  2025 (sem rebanho bovino e sem o desmatamento sem ASV do ICV). Comparações entre esse ano e os
+  demais pedem cautela.

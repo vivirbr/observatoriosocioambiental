@@ -59,12 +59,12 @@ O catálogo completo, com nome, descrição e unidade, está em [`catalogo/indic
 | [Categorias fundiárias](docs/indicadores/categorias_fundiarias.md) | cf01–cf06 | [FUNAI](docs/fontes/funai.md), [CNUC/MMA](docs/fontes/mma_cnuc.md), [INCRA](docs/fontes/incra.md), [Tô no Mapa](docs/fontes/tonomapa.md) |
 | [Impactos ambientais](docs/indicadores/impactos_ambientais.md) | ia01–ia04 | [INPE (Prodes)](docs/fontes/inpe_prodes.md), [ICV](docs/fontes/icv.md), [IBAMA](docs/fontes/ibama.md), [MapBiomas Fogo](docs/fontes/mapbiomas_fogo.md) |
 | [Risco climático](docs/indicadores/risco_climatico.md) | rc01–rc02 | [AdaptaBrasil (MCTI)](docs/fontes/adaptabrasil.md) |
-| [Conflitos sociais](docs/indicadores/conflitos_sociais.md) | cs01–cs06 | CPT, [MTE](docs/fontes/mte.md), [CIMI](docs/fontes/cimi.md) |
+| [Conflitos sociais](docs/indicadores/conflitos_sociais.md) | cs01–cs06 | [CPT](docs/fontes/cpt.md), [MTE](docs/fontes/mte.md), [CIMI](docs/fontes/cimi.md) |
 | [Pressão social](docs/indicadores/pressao_social.md) | `tema_*`, `pressao_social` | Calculados a partir dos indicadores acima (0–100) |
 
 ### Situação
 
-**20 de 24 indicadores prontos.** Os de conflitos por terra, água, trabalho escravo e violência no campo (cs01–cs04) aguardam os dados municipais da CPT: o painel público só traz totais por estado.
+**Todos os 24 indicadores estão prontos**, além das notas por tema e do índice de pressão social.
 
 | ID | Indicador | Anos | Situação |
 |---|---|---|---|
@@ -81,18 +81,22 @@ O catálogo completo, com nome, descrição e unidade, está em [`catalogo/indic
 | ia04 | Cicatriz de fogo (ha) | 2002–2025 | ✅ |
 | rc01 | Risco de estresse hídrico (0–1) | 2020 | ✅ |
 | rc02 | Risco para segurança alimentar (0–1) | 2017 | ✅ |
-| cs01–cs04 | Conflitos por terra e água, trabalho escravo e violência no campo (CPT) | — | ⏳ aguardando dados da CPT |
+| cs01 | Conflitos por terra (CPT) | 2002–2025 | ✅ |
+| cs02 | Conflitos pela água (CPT) | 2002–2025 | ✅ |
+| cs03 | Trabalho escravo (CPT) | 2002–2025 | ✅ |
+| cs04 | Pessoas vítimas de violência no campo (CPT) | 2002–2025 | ✅ |
 | cs05 | Trabalhadores no cadastro de empregadores do MTE | 2018–2025 | ✅ |
 | cs06 | Violência contra povos indígenas (CIMI) | 2003–2025 | ✅ |
 
 ### Fontes obtidas manualmente
 
-A maioria das fontes é baixada automaticamente por `python -m osa obter <fonte>`. Duas não são:
+A maioria das fontes é baixada automaticamente por `python -m osa obter <fonte>`. Três não são:
 
 | Fonte | Onde colocar | Por quê |
 |---|---|---|
 | [INCRA](docs/fontes/incra.md) | `data/manual/incra/` (versionado) | Os servidores do INCRA não respondem de todas as redes |
 | [ICV](docs/fontes/icv.md) | `data/manual/icv/` (o geodatabase fica fora do git, > 100 MB) | Base cedida pelo ICV |
+| [CPT](docs/fontes/cpt.md) | `data/manual/cpt/` (fora do git: contém dados pessoais de vítimas) | Planilhas municipais cedidas pelo CEDOC; o painel público só tem totais por estado |
 
 ## Índice de pressão social
 
@@ -109,7 +113,7 @@ Regras adotadas:
 - **Valores absolutos**, sem dividir pela área do município. Municípios grandes, sobretudo na Amazônia, tendem a ter notas mais altas por somarem mais hectares.
 - **Temas sem série anual** (categorias fundiárias, situação de 2025, e risco climático, anos de referência 2017 e 2020) entram com o mesmo valor em todos os anos.
 
-Cuidados de leitura: temas com muitos zeros, como conflitos sociais, ficam quase binários (quem tem ao menos um caso no ano vai para perto do topo). Anos em que uma fonte entra ou sai (2002, sem conflitos sociais, e 2025, sem rebanho bovino e sem o dado do ICV) têm saltos que não são mudança real de pressão. Detalhes em [`docs/indicadores/pressao_social.md`](docs/indicadores/pressao_social.md).
+Cuidados de leitura: temas com muitos zeros, como conflitos sociais, tendem a ficar binários (a maioria dos municípios não tem registro no ano). Anos em que uma fonte entra ou sai (como 2025, sem rebanho bovino e sem o dado do ICV) têm saltos que não são mudança real de pressão. Detalhes em [`docs/indicadores/pressao_social.md`](docs/indicadores/pressao_social.md).
 
 ## Como reproduzir
 
