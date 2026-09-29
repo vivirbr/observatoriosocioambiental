@@ -12,7 +12,9 @@ O objetivo é garantir **transparência e reprodutibilidade**: qualquer pessoa p
 
 ## Formato dos dados
 
-Todo indicador gera um arquivo `data/processed/<tema>/<tipo>.csv` com as colunas:
+O resultado final é **`data/processed/indicadores_consolidados.csv`**, gerado por `python -m osa consolidar`. Ele reúne todos os indicadores, as notas de 0 a 100 de cada tema (`tema_<tema>`) e o índice de **pressão social** (`pressao_social`); ver a [metodologia do índice](docs/indicadores/pressao_social.md).
+
+Cada indicador também gera seu próprio arquivo, `data/processed/<tema>/<tipo>.csv`. Todos os arquivos têm as colunas:
 
 | Coluna | Descrição |
 |---|---|
@@ -58,6 +60,7 @@ O catálogo completo, com nome, descrição e unidade, está em [`catalogo/indic
 | [Impactos ambientais](docs/indicadores/impactos_ambientais.md) | ia01–ia04 | [INPE (Prodes)](docs/fontes/inpe_prodes.md), [ICV](docs/fontes/icv.md), [IBAMA](docs/fontes/ibama.md), [MapBiomas Fogo](docs/fontes/mapbiomas_fogo.md) |
 | [Risco climático](docs/indicadores/risco_climatico.md) | rc01–rc02 | [AdaptaBrasil (MCTI)](docs/fontes/adaptabrasil.md) |
 | [Conflitos sociais](docs/indicadores/conflitos_sociais.md) | cs01–cs06 | CPT, [MTE](docs/fontes/mte.md), [CIMI](docs/fontes/cimi.md) |
+| [Pressão social](docs/indicadores/pressao_social.md) | `tema_*`, `pressao_social` | Calculados a partir dos indicadores acima (0–100) |
 
 ### Situação
 
@@ -106,6 +109,7 @@ python -m osa obter ibge_sidra         # baixa os dados brutos de uma fonte
 python -m osa processar --tema producao
 python -m osa processar pr06           # ou indicadores específicos
 python -m osa processar --todos        # todos os implementados
+python -m osa consolidar               # CSV final com índice de pressão social
 
 pytest                                 # testes
 ```

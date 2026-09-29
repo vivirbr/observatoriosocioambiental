@@ -1,10 +1,11 @@
-"""Junta os CSVs de todos os indicadores prontos em um único arquivo."""
+"""Junta os CSVs de todos os indicadores prontos em um único arquivo, junto com as notas
+de 0 a 100 dos temas e da pressão social (ver osa.indice)."""
 
 from pathlib import Path
 
 import pandas as pd
 
-from osa import catalogo, config
+from osa import catalogo, config, indice
 from osa.comum.io import caminho_saida
 from osa.comum.validacao import validar
 
@@ -23,7 +24,11 @@ def consolidar(destino: Path = ARQUIVO_CONSOLIDADO) -> tuple[Path, list[str]]:
         df = pd.read_csv(arquivo)
         validar(df, ind.tipo)
         partes.append(df)
-    consolidado = pd.concat(partes, ignore_index=True)[config.COLUNAS_SAIDA]
+    indicadores = pd.concat(partes, ignore_index=True)[config.COLUNAS_SAIDA]
+    notas = indice.calcular(indicadores)
+    if not notas["Valor"].between(0, 100).all():
+        raise ValueError("notas fora do intervalo 0-100")
+    consolidado = pd.concat([indicadores, notas], ignore_index=True)
     destino.parent.mkdir(parents=True, exist_ok=True)
     consolidado.to_csv(destino, index=False)
     return destino, ausentes

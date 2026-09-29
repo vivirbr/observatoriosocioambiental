@@ -15,7 +15,7 @@ Soma dos trabalhadores envolvidos por município do estabelecimento e **ano da a
 
 Como o cadastro é uma lista vigente (dois anos por empregador), os anos mais antigos aparecem
 só com as ações que ainda estão listadas. A série não representa todas as ações fiscais de cada
-ano. Municípios sem registro não recebem linha.
+ano. Municípios sem registro recebem 0 nos anos que o cadastro cobre (2018–2025).
 
 ## cs06: violência contra povos indígenas (CIMI)
 

@@ -12,17 +12,18 @@ def trabalho_escravo_mte() -> pd.DataFrame:
     município do estabelecimento e ano da ação fiscal.
 
     O cadastro é uma lista vigente (cada empregador fica dois anos), então só aparecem os anos
-    das ações ainda listadas. Municípios sem registro não recebem linha.
+    das ações ainda listadas. Municípios sem registro recebem 0 nos anos cobertos.
     """
     cadastro = mte.ler()
     sem_municipio = cadastro["Geocodigo"].isna()
     print(f"  cs05: {int(cadastro.loc[sem_municipio, 'Trabalhadores'].sum())} trabalhadores "
           f"({sem_municipio.sum()} empregadores) sem município identificável no endereço")
-    localizados = cadastro[~sem_municipio]
-    return (
-        localizados.groupby(["Geocodigo", "Ano"], as_index=False)["Trabalhadores"].sum()
-        .rename(columns={"Trabalhadores": "Valor"})
-    )
+    localizados = cadastro[~sem_municipio].astype({"Geocodigo": "int64", "Ano": "int64"})
+    contagem = localizados.groupby(["Geocodigo", "Ano"])["Trabalhadores"].sum().rename("Valor")
+    # Municípios fora do cadastro recebem 0 nos anos que o cadastro cobre
+    anos = range(int(localizados["Ano"].min()), int(localizados["Ano"].max()) + 1)
+    grade = pd.MultiIndex.from_product([ibge_malhas.ler()["Geocodigo"], anos], names=["Geocodigo", "Ano"])
+    return contagem.reindex(grade, fill_value=0).reset_index().astype({"Valor": float})
 
 
 @indicador("cs06")
