@@ -10,6 +10,7 @@ from osa.comum.io import caminho_saida
 from osa.comum.validacao import validar
 
 ARQUIVO_CONSOLIDADO = config.PROCESSED / "indicadores_consolidados.csv"
+CASAS_DECIMAIS = 1
 
 
 def consolidar(destino: Path = ARQUIVO_CONSOLIDADO) -> tuple[Path, list[str]]:
@@ -30,5 +31,6 @@ def consolidar(destino: Path = ARQUIVO_CONSOLIDADO) -> tuple[Path, list[str]]:
         raise ValueError("notas fora do intervalo 0-100")
     consolidado = pd.concat([indicadores, notas], ignore_index=True)
     destino.parent.mkdir(parents=True, exist_ok=True)
-    consolidado.to_csv(destino, index=False)
+    # O índice é calculado com precisão completa; só o arquivo final é gravado com 1 casa decimal
+    consolidado.to_csv(destino, index=False, float_format=f"%.{CASAS_DECIMAIS}f")
     return destino, ausentes

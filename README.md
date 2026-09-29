@@ -14,7 +14,7 @@ O objetivo é garantir **transparência e reprodutibilidade**: qualquer pessoa p
 
 O resultado final é **`data/processed/indicadores_consolidados.csv`**, gerado por `python -m osa consolidar`. Ele reúne todos os indicadores, as notas de 0 a 100 de cada tema (`tema_<tema>`) e o índice de **pressão social** (`pressao_social`); ver a [metodologia do índice](docs/indicadores/pressao_social.md).
 
-Cada indicador também gera seu próprio arquivo, `data/processed/<tema>/<tipo>.csv`. Todos os arquivos têm as colunas:
+No arquivo final, todos os valores têm 1 casa decimal (os cálculos usam a precisão completa). Cada indicador também gera seu próprio arquivo, `data/processed/<tema>/<tipo>.csv`. Todos os arquivos têm as colunas:
 
 | Coluna | Descrição |
 |---|---|
