@@ -1,9 +1,9 @@
-"""Índice de pressão social: notas de 0 a 100 por tema e no total.
+"""Índice de pressão socioambiental: notas de 0 a 100 por tema e no total.
 
 1. Cada indicador vira uma nota de 0 a 100 pelo percentil com zero fixo (ver `escala`).
 2. A nota do tema é a média das notas dos indicadores disponíveis no município e ano,
    escalonada de novo de 0 a 100.
-3. A pressão social é a média das notas dos temas disponíveis, escalonada de 0 a 100.
+3. A pressão socioambiental é a média das notas dos temas disponíveis, escalonada de 0 a 100.
 
 Indicadores ausentes num município e ano não entram na média (divide-se pelo número de
 indicadores ou temas disponíveis). Indicadores sem série anual (situação atual das categorias
@@ -17,7 +17,7 @@ import pandas as pd
 from osa import catalogo, config
 
 PREFIXO_TEMA = "tema_"
-TIPO_PRESSAO = "pressao_social"
+TIPO_PRESSAO = "pressao_socioambiental"
 
 
 def escala(valores: pd.Series) -> pd.Series:
@@ -45,7 +45,7 @@ def _repetir_estaticos(dados: pd.DataFrame) -> pd.DataFrame:
 
 def calcular(indicadores: pd.DataFrame) -> pd.DataFrame:
     """Recebe os indicadores (Geocodigo, Ano, Valor, Tipo) e devolve as notas dos temas e da
-    pressão social no mesmo formato."""
+    pressão socioambiental no mesmo formato."""
     tema_do_tipo = {ind.tipo: ind.tema for ind in catalogo.carregar().values()}
     dados = indicadores.dropna(subset=["Valor"]).assign(tema=lambda d: d["Tipo"].map(tema_do_tipo))
     dados = _repetir_estaticos(dados)

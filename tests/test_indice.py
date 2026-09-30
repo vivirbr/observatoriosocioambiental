@@ -35,7 +35,7 @@ def test_media_so_dos_disponiveis_e_estaticos_repetidos(catalogo_ficticio):
     ], columns=["Geocodigo", "Ano", "Valor", "Tipo"])
     notas = indice.calcular(dados).set_index(["Tipo", "Geocodigo", "Ano"])["Valor"]
 
-    assert set(notas.index.get_level_values("Tipo")) == {"tema_producao", "tema_risco_climatico", "pressao_social"}
+    assert set(notas.index.get_level_values("Tipo")) == {"tema_producao", "tema_risco_climatico", "pressao_socioambiental"}
     assert notas[("tema_risco_climatico", 1, 2020)] == notas[("tema_risco_climatico", 1, 2021)] == 100  # repetido
     # 2020: município 1 tem a nota máxima de a1 e nenhum b1 -> média só de a1
     assert notas[("tema_producao", 1, 2020)] == 100

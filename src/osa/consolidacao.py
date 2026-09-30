@@ -1,5 +1,5 @@
 """Junta os CSVs de todos os indicadores prontos em um único arquivo, junto com as notas
-de 0 a 100 dos temas e da pressão social (ver osa.indice)."""
+de 0 a 100 dos temas e da pressão socioambiental (ver osa.indice)."""
 
 from pathlib import Path
 

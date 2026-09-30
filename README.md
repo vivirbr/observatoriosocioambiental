@@ -12,7 +12,7 @@ O objetivo é garantir **transparência e reprodutibilidade**: qualquer pessoa p
 
 ## Formato dos dados
 
-O resultado final é **`data/processed/indicadores_consolidados.csv`**, gerado por `python -m osa consolidar`. Ele reúne todos os indicadores, as notas de 0 a 100 de cada tema (`tema_<tema>`) e o índice de **pressão social** (`pressao_social`); ver a [metodologia do índice](docs/indicadores/pressao_social.md).
+O resultado final é **`data/processed/indicadores_consolidados.csv`**, gerado por `python -m osa consolidar`. Ele reúne todos os indicadores, as notas de 0 a 100 de cada tema (`tema_<tema>`) e o índice de **pressão socioambiental** (`pressao_socioambiental`); ver a [metodologia do índice](docs/indicadores/pressao_socioambiental.md).
 
 No arquivo final, todos os valores têm 1 casa decimal (os cálculos usam a precisão completa). Cada indicador também gera seu próprio arquivo, `data/processed/<tema>/<tipo>.csv`. Todos os arquivos têm as colunas:
 
@@ -60,11 +60,11 @@ O catálogo completo, com nome, descrição e unidade, está em [`catalogo/indic
 | [Impactos ambientais](docs/indicadores/impactos_ambientais.md) | ia01–ia04 | [INPE (Prodes)](docs/fontes/inpe_prodes.md), [ICV](docs/fontes/icv.md), [IBAMA](docs/fontes/ibama.md), [MapBiomas Fogo](docs/fontes/mapbiomas_fogo.md) |
 | [Risco climático](docs/indicadores/risco_climatico.md) | rc01–rc02 | [AdaptaBrasil (MCTI)](docs/fontes/adaptabrasil.md) |
 | [Conflitos sociais](docs/indicadores/conflitos_sociais.md) | cs01–cs06 | [CPT](docs/fontes/cpt.md), [MTE](docs/fontes/mte.md), [CIMI](docs/fontes/cimi.md) |
-| [Pressão social](docs/indicadores/pressao_social.md) | `tema_*`, `pressao_social` | Calculados a partir dos indicadores acima (0–100) |
+| [Pressão socioambiental](docs/indicadores/pressao_socioambiental.md) | `tema_*`, `pressao_socioambiental` | Calculados a partir dos indicadores acima (0–100) |
 
 ### Situação
 
-**Todos os 24 indicadores estão prontos**, além das notas por tema e do índice de pressão social.
+**Todos os 24 indicadores estão prontos**, além das notas por tema e do índice de pressão socioambiental.
 
 | ID | Indicador | Anos | Situação |
 |---|---|---|---|
@@ -98,13 +98,13 @@ A maioria das fontes é baixada automaticamente por `python -m osa obter <fonte>
 | [ICV](docs/fontes/icv.md) | `data/manual/icv/` (o geodatabase fica fora do git, > 100 MB) | Base cedida pelo ICV |
 | [CPT](docs/fontes/cpt.md) | `data/manual/cpt/` (fora do git: contém dados pessoais de vítimas) | Planilhas municipais cedidas pelo CEDOC; o painel público só tem totais por estado |
 
-## Índice de pressão social
+## Índice de pressão socioambiental
 
-Além dos indicadores, o CSV final traz uma nota de 0 a 100 para cada tema (`tema_<tema>`) e o índice de **pressão social** (`pressao_social`), em que **100 = maior pressão**. O cálculo é feito por [`src/osa/indice.py`](src/osa/indice.py) ao rodar `python -m osa consolidar`:
+Além dos indicadores, o CSV final traz uma nota de 0 a 100 para cada tema (`tema_<tema>`) e o índice de **pressão socioambiental** (`pressao_socioambiental`), em que **100 = maior pressão**. O cálculo é feito por [`src/osa/indice.py`](src/osa/indice.py) ao rodar `python -m osa consolidar`:
 
 1. **Nota de cada indicador (0–100):** percentil com zero fixo, calculado sobre toda a série 2002–2025. O menor valor (em geral 0) recebe 0, o maior recebe 100, e empates recebem a mesma nota.
 2. **Nota de cada tema (0–100):** média das notas dos indicadores do tema disponíveis no município e ano, escalonada de novo de 0 a 100.
-3. **Pressão social (0–100):** média das notas dos temas disponíveis no município e ano, escalonada de 0 a 100.
+3. **Pressão socioambiental (0–100):** média das notas dos temas disponíveis no município e ano, escalonada de 0 a 100.
 
 Regras adotadas:
 
@@ -113,7 +113,7 @@ Regras adotadas:
 - **Valores absolutos**, sem dividir pela área do município. Municípios grandes, sobretudo na Amazônia, tendem a ter notas mais altas por somarem mais hectares.
 - **Temas sem série anual** (categorias fundiárias, situação de 2025, e risco climático, anos de referência 2017 e 2020) entram com o mesmo valor em todos os anos.
 
-Cuidados de leitura: temas com muitos zeros, como conflitos sociais, tendem a ficar binários (a maioria dos municípios não tem registro no ano). Anos em que uma fonte entra ou sai (como 2025, sem rebanho bovino e sem o dado do ICV) têm saltos que não são mudança real de pressão. Detalhes em [`docs/indicadores/pressao_social.md`](docs/indicadores/pressao_social.md).
+Cuidados de leitura: temas com muitos zeros, como conflitos sociais, tendem a ficar binários (a maioria dos municípios não tem registro no ano). Anos em que uma fonte entra ou sai (como 2025, sem rebanho bovino e sem o dado do ICV) têm saltos que não são mudança real de pressão. Detalhes em [`docs/indicadores/pressao_socioambiental.md`](docs/indicadores/pressao_socioambiental.md).
 
 ## Como reproduzir
 
@@ -130,7 +130,7 @@ python -m osa obter ibge_sidra         # baixa os dados brutos de uma fonte
 python -m osa processar --tema producao
 python -m osa processar pr06           # ou indicadores específicos
 python -m osa processar --todos        # todos os implementados
-python -m osa consolidar               # CSV final com índice de pressão social
+python -m osa consolidar               # CSV final com índice de pressão socioambiental
 
 pytest                                 # testes
 ```

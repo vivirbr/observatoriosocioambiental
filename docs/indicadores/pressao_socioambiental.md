@@ -1,4 +1,4 @@
-# Pressão social e notas por tema (0–100)
+# Pressão socioambiental e notas por tema (0–100)
 
 Calculadas em [`osa.indice`](../../src/osa/indice.py) e gravadas no CSV final junto com os
 indicadores (`python -m osa consolidar`).
@@ -6,7 +6,7 @@ indicadores (`python -m osa consolidar`).
 | Tipo | Conteúdo |
 |---|---|
 | `tema_producao`, `tema_categorias_fundiarias`, `tema_impactos_ambientais`, `tema_risco_climatico`, `tema_conflitos_sociais` | Nota de 0 a 100 de cada tema |
-| `pressao_social` | Nota de 0 a 100 do conjunto dos temas |
+| `pressao_socioambiental` | Nota de 0 a 100 do conjunto dos temas |
 
 Em todas as notas, **100 = maior pressão**.
 
@@ -17,7 +17,7 @@ Em todas as notas, **100 = maior pressão**.
    fixo, os muitos municípios sem ocorrência (empatados em 0) ganhariam nota intermediária.
 2. **Nota do tema:** média das notas dos indicadores do tema **disponíveis** no município e ano
    (se há 3 de 4, divide-se por 3), escalonada de novo de 0 a 100 pelo mesmo percentil.
-3. **Pressão social:** média das notas dos temas **disponíveis** no município e ano, escalonada
+3. **Pressão socioambiental:** média das notas dos temas **disponíveis** no município e ano, escalonada
    de 0 a 100 pelo mesmo percentil.
 
 Decisões do projeto:
